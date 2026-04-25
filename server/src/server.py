@@ -3,6 +3,7 @@ from typing import Optional
 import duckdb
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 
 from db import apply_pagination, get_db, to_dicts
 from layer import router as layer_router
@@ -12,6 +13,12 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = FastAPI(title="Water Temperature Monitor API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
 app.include_router(layer_router)
 
 
