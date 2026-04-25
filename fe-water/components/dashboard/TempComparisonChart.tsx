@@ -1,8 +1,5 @@
 "use client";
 
-// TempComparisonChart — dual line chart: predicted vs actual temp over time
-// with time-range selector (24h / 7d / 30d) and region filter
-
 import { useState, useEffect } from "react";
 import {
   ResponsiveContainer,
@@ -13,11 +10,12 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
+  ReferenceLine,
 } from "recharts";
-import { getTemperatureSeries } from "@/lib/api";
-import type { TimeRange, TempReading } from "@/lib/types";
+import { getTemperatureSeries, getFacilities } from "@/lib/api";
+import type { TimeRange, TempReading, Facility } from "@/lib/types";
 import { SkeletonChart, EmptyState } from "@/components/ui/Skeleton";
-import { CHART_REGIONS, TOOLTIP_STYLE } from "./chartConfig";
+import { TOOLTIP_STYLE } from "./chartConfig";
 
 const RANGES: TimeRange[] = ["24h", "7d", "30d"];
 
@@ -26,14 +24,13 @@ function fmt(ts: string): string {
   return d.toLocaleDateString("en-GB", { month: "short", day: "numeric" });
 }
 
-// Aggregate multiple regions per timestamp into an averaged data point
 function aggregate(readings: TempReading[]): { date: string; predicted: number; actual: number }[] {
   const map = new Map<string, { predicted: number[]; actual: number[] }>();
   for (const r of readings) {
-    const key = r.timestamp;
-    if (!map.has(key)) map.set(key, { predicted: [], actual: [] });
-    map.get(key)!.predicted.push(r.predicted);
-    map.get(key)!.actual.push(r.actual);
+    if (!map.has(r.timestamp)) map.set(r.timestamp, { predicted: [], actual: [] });
+    const b = map.get(r.timestamp)!;
+    b.predicted.push(r.predicted);
+    b.actual.push(r.actual);
   }
   return Array.from(map.entries())
     .sort(([a], [b]) => a.localeCompare(b))
@@ -46,39 +43,49 @@ function aggregate(readings: TempReading[]): { date: string; predicted: number; 
 
 export function TempComparisonChart() {
   const [range, setRange] = useState<TimeRange>("7d");
-  const [region, setRegion] = useState("All");
+  const [facilities, setFacilities] = useState<Facility[]>([]);
+  const [facilityId, setFacilityId] = useState("all");
   const [data, setData] = useState<ReturnType<typeof aggregate>>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    getFacilities().then(setFacilities).catch(() => {});
+  }, []);
+
+  useEffect(() => {
     setLoading(true);
-    getTemperatureSeries({ range, region: region === "All" ? undefined : region })
+    getTemperatureSeries({ range, facilityId: facilityId === "all" ? undefined : facilityId })
       .then((readings) => {
         setData(aggregate(readings));
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [range, region]);
+  }, [range, facilityId]);
+
+  const selectedName = facilities.find((f) => f.id === facilityId)?.name;
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
-          Temperature — Predicted vs Actual
-        </h2>
+        <div>
+          <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
+            Temperature — Predicted vs Actual
+          </h2>
+          {selectedName && (
+            <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">{selectedName}</p>
+          )}
+        </div>
         <div className="flex items-center gap-2">
-          {/* Region filter */}
           <select
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
+            value={facilityId}
+            onChange={(e) => setFacilityId(e.target.value)}
             className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-base)] px-2 py-1 text-xs text-[var(--color-text-secondary)] focus:outline-none"
           >
-            {CHART_REGIONS.map((r) => (
-              <option key={r} value={r}>{r}</option>
+            <option value="all">All facilities</option>
+            {facilities.map((f) => (
+              <option key={f.id} value={f.id}>{f.name}</option>
             ))}
           </select>
-          {/* Range buttons */}
           <div className="flex rounded-md border border-[var(--color-border-subtle)] overflow-hidden">
             {RANGES.map((r) => (
               <button
@@ -98,28 +105,20 @@ export function TempComparisonChart() {
         </div>
       </div>
 
-      {/* Chart */}
       {loading ? (
         <SkeletonChart className="border-0 p-0 bg-transparent" />
       ) : data.length === 0 ? (
-        <EmptyState icon="chart" message="No data for selected range" subMessage="Try a wider time range or different region" className="h-[220px]" />
+        <EmptyState icon="chart" message="No data for selected range" subMessage="Try a wider time range or different facility" className="h-[220px]" />
       ) : (
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={data} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
-            <XAxis
-              dataKey="date"
-              tick={{ fontSize: 10, fill: "#6b7280" }}
-              tickLine={false}
-              interval="preserveStartEnd"
-            />
-            <YAxis
-              tick={{ fontSize: 10, fill: "#6b7280" }}
-              tickLine={false}
-              unit="°C"
-            />
-            <Tooltip {...TOOLTIP_STYLE} />
+            <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#6b7280" }} tickLine={false} interval="preserveStartEnd" />
+            <YAxis tick={{ fontSize: 10, fill: "#6b7280" }} tickLine={false} unit="°C" domain={["auto", "dataMax + 1"]} />
+            <Tooltip {...TOOLTIP_STYLE} formatter={(v, name) => [`${Number(v).toFixed(1)}°C`, name]} />
             <Legend wrapperStyle={{ fontSize: 11, color: "#9ca3af" }} />
+            <ReferenceLine y={25} stroke="#ef4444" strokeDasharray="4 2"
+              label={{ value: "25°C limit", position: "insideTopRight", fontSize: 9, fill: "#ef4444" }} />
             <Line type="monotone" dataKey="predicted" stroke="#4575b4" dot={false} strokeWidth={2} name="Predicted" />
             <Line type="monotone" dataKey="actual" stroke="#fdae61" dot={false} strokeWidth={2} name="Actual" />
           </LineChart>

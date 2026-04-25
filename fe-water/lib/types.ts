@@ -52,10 +52,10 @@ export type Hotspot = {
 
 export type TempReading = {
   timestamp: string;
-  region: Region;
+  facilityId: string;
+  facilityName: string;
   predicted: number;
   actual: number;
-  delta: number;
 };
 
 export type Alert = {
@@ -69,12 +69,6 @@ export type Alert = {
   message?: string;
 };
 
-export type AnomalyScore = {
-  date: string;
-  region: Region;
-  score: number;
-  band: "normal" | "elevated" | "critical";
-};
 
 export type TimeRange = "24h" | "7d" | "30d";
 
@@ -156,6 +150,5 @@ export type SatelliteZone = {
 
 export type TempSeriesQuery = {
   range?: TimeRange;
-  region?: Region;
   facilityId?: string;
 };
