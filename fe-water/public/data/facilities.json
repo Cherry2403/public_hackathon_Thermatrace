@@ -1,0 +1,109 @@
+[
+  {
+    "id": "fac-equinix-am3",
+    "name": "Equinix AM3",
+    "type": "datacenter",
+    "operator": "Equinix",
+    "coords": { "lat": 52.3565, "lng": 4.9540 },
+    "currentTemp": 24.6,
+    "predictedTemp": 18.9,
+    "delta": 5.7,
+    "status": "critical",
+    "lastUpdated": "2026-04-25T10:42:00Z",
+    "description": "Science Park colocation campus. Cooling-tower effluent discharged into Nieuwe Diep / IJ inlet.",
+    "news": [
+      {
+        "title": "Equinix expands liquid cooling at AM3 Science Park",
+        "url": "https://example.com/news/equinix-am3-cooling",
+        "date": "2026-04-18",
+        "source": "Datacenter Dynamics"
+      },
+      {
+        "title": "Waterschap Amstel reviews thermal discharge permits in Watergraafsmeer",
+        "url": "https://example.com/news/waterschap-permits",
+        "date": "2026-04-09",
+        "source": "Het Parool"
+      }
+    ]
+  },
+  {
+    "id": "fac-digital-realty-ams17",
+    "name": "Digital Realty AMS17",
+    "type": "datacenter",
+    "operator": "Digital Realty",
+    "coords": { "lat": 52.3103, "lng": 4.9468 },
+    "currentTemp": 22.1,
+    "predictedTemp": 18.7,
+    "delta": 3.4,
+    "status": "warning",
+    "lastUpdated": "2026-04-25T10:42:00Z",
+    "description": "Hyperscale wholesale facility in Amsterdam Zuidoost. Evaporative cooling complex linked to Gaasperplas drainage.",
+    "news": [
+      {
+        "title": "Digital Realty publishes Q1 sustainability report",
+        "url": "https://example.com/news/digital-realty-q1",
+        "date": "2026-04-15",
+        "source": "Reuters"
+      }
+    ]
+  },
+  {
+    "id": "fac-iron-mountain-ams1",
+    "name": "Iron Mountain AMS-1",
+    "type": "datacenter",
+    "operator": "Iron Mountain",
+    "coords": { "lat": 52.2954, "lng": 4.7826 },
+    "currentTemp": 19.4,
+    "predictedTemp": 18.8,
+    "delta": 0.6,
+    "status": "normal",
+    "lastUpdated": "2026-04-25T10:42:00Z",
+    "description": "Schiphol-Rijk vault facility. Recently retrofitted with closed-loop chillers."
+  },
+  {
+    "id": "fac-switch-westpoort",
+    "name": "Switch Datacenters AMS01",
+    "type": "datacenter",
+    "operator": "Switch Datacenters",
+    "coords": { "lat": 52.4054, "lng": 4.8265 },
+    "currentTemp": 20.2,
+    "predictedTemp": 18.9,
+    "delta": 1.3,
+    "status": "normal",
+    "lastUpdated": "2026-04-25T10:42:00Z",
+    "description": "Westpoort port-area data center. Surface-water heat exchange to Noordzeekanaal."
+  },
+  {
+    "id": "fac-tata-ijmuiden",
+    "name": "Tata Steel IJmuiden",
+    "type": "factory",
+    "operator": "Tata Steel Nederland",
+    "coords": { "lat": 52.4622, "lng": 4.6118 },
+    "currentTemp": 26.4,
+    "predictedTemp": 19.1,
+    "delta": 7.3,
+    "status": "critical",
+    "lastUpdated": "2026-04-25T10:42:00Z",
+    "description": "Integrated steelworks at the Noordzeekanaal mouth. Continuous hot-water effluent into the canal and IJmuiden harbour.",
+    "news": [
+      {
+        "title": "Tata Steel onder verscherpt toezicht voor warmtelozingen",
+        "url": "https://example.com/news/tata-toezicht",
+        "date": "2026-04-22",
+        "source": "NRC"
+      }
+    ]
+  },
+  {
+    "id": "fac-suspect-westpoort",
+    "name": "Unidentified Discharge — Westpoort",
+    "type": "suspect",
+    "coords": { "lat": 52.4163, "lng": 4.7995 },
+    "currentTemp": 23.8,
+    "predictedTemp": 19.0,
+    "delta": 4.8,
+    "status": "warning",
+    "lastUpdated": "2026-04-25T10:42:00Z",
+    "description": "Persistent thermal anomaly near the Westhaven berth without an identified industrial source. Investigation pending."
+  }
+]

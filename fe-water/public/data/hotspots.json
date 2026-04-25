@@ -1,0 +1,46 @@
+[
+  {
+    "id": "hs-001",
+    "coords": { "lat": 52.3712, "lng": 4.9380 },
+    "delta": 6.2,
+    "radius": 850,
+    "detectedAt": "2026-04-25T10:42:00Z",
+    "suspectedFacilityIds": ["fac-equinix-am3"],
+    "confidence": 0.92,
+    "flowDirectionDeg": 285,
+    "waterBody": "IJ river — eastern basin"
+  },
+  {
+    "id": "hs-002",
+    "coords": { "lat": 52.4680, "lng": 4.6350 },
+    "delta": 7.8,
+    "radius": 1400,
+    "detectedAt": "2026-04-25T10:42:00Z",
+    "suspectedFacilityIds": ["fac-tata-ijmuiden"],
+    "confidence": 0.97,
+    "flowDirectionDeg": 270,
+    "waterBody": "Noordzeekanaal — IJmuiden mouth"
+  },
+  {
+    "id": "hs-003",
+    "coords": { "lat": 52.3310, "lng": 4.9260 },
+    "delta": 3.6,
+    "radius": 480,
+    "detectedAt": "2026-04-25T10:42:00Z",
+    "suspectedFacilityIds": ["fac-digital-realty-ams17"],
+    "confidence": 0.78,
+    "flowDirectionDeg": 200,
+    "waterBody": "Amstel river — southern stretch"
+  },
+  {
+    "id": "hs-004",
+    "coords": { "lat": 52.4220, "lng": 4.8180 },
+    "delta": 4.9,
+    "radius": 720,
+    "detectedAt": "2026-04-25T10:42:00Z",
+    "suspectedFacilityIds": ["fac-suspect-westpoort"],
+    "confidence": 0.64,
+    "flowDirectionDeg": 250,
+    "waterBody": "Noordzeekanaal — Westhaven"
+  }
+]

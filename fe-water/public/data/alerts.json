@@ -1,0 +1,102 @@
+[
+  {
+    "id": "alert-2026-04-25-001",
+    "timestamp": "2026-04-25T10:42:00Z",
+    "facilityId": "fac-equinix-am3",
+    "facilityName": "Equinix AM3",
+    "delta": 5.7,
+    "status": "ongoing",
+    "severity": "critical",
+    "message": "Surface temperature 5.7°C above baseline — discharge plume detected west of Science Park."
+  },
+  {
+    "id": "alert-2026-04-25-002",
+    "timestamp": "2026-04-25T10:42:00Z",
+    "facilityId": "fac-tata-ijmuiden",
+    "facilityName": "Tata Steel IJmuiden",
+    "delta": 7.3,
+    "status": "ongoing",
+    "severity": "critical",
+    "message": "Sustained thermal effluent into Noordzeekanaal; investigation in progress."
+  },
+  {
+    "id": "alert-2026-04-24-003",
+    "timestamp": "2026-04-24T22:11:00Z",
+    "facilityId": "fac-digital-realty-ams17",
+    "facilityName": "Digital Realty AMS17",
+    "delta": 3.4,
+    "status": "ongoing",
+    "severity": "warning",
+    "message": "Cooling tower output trending above seasonal average."
+  },
+  {
+    "id": "alert-2026-04-24-004",
+    "timestamp": "2026-04-24T15:03:00Z",
+    "facilityId": "fac-suspect-westpoort",
+    "facilityName": "Unidentified Discharge — Westpoort",
+    "delta": 4.8,
+    "status": "ongoing",
+    "severity": "warning",
+    "message": "Recurring anomaly without registered industrial source."
+  },
+  {
+    "id": "alert-2026-04-22-005",
+    "timestamp": "2026-04-22T08:17:00Z",
+    "facilityId": "fac-tata-ijmuiden",
+    "facilityName": "Tata Steel IJmuiden",
+    "delta": 6.1,
+    "status": "resolved",
+    "severity": "critical",
+    "message": "Reported breach resolved after temporary throughput reduction."
+  },
+  {
+    "id": "alert-2026-04-21-006",
+    "timestamp": "2026-04-21T13:48:00Z",
+    "facilityId": "fac-switch-westpoort",
+    "facilityName": "Switch Datacenters AMS01",
+    "delta": 2.1,
+    "status": "resolved",
+    "severity": "warning",
+    "message": "Brief temperature excursion during HVAC maintenance window."
+  },
+  {
+    "id": "alert-2026-04-19-007",
+    "timestamp": "2026-04-19T19:28:00Z",
+    "facilityId": "fac-equinix-am3",
+    "facilityName": "Equinix AM3",
+    "delta": 4.4,
+    "status": "resolved",
+    "severity": "warning",
+    "message": "Anomaly cleared after operator-reported chiller restart."
+  },
+  {
+    "id": "alert-2026-04-17-008",
+    "timestamp": "2026-04-17T07:55:00Z",
+    "facilityId": "fac-digital-realty-ams17",
+    "facilityName": "Digital Realty AMS17",
+    "delta": 5.2,
+    "status": "resolved",
+    "severity": "critical",
+    "message": "Critical excursion downgraded after second pass confirmed cloud interference."
+  },
+  {
+    "id": "alert-2026-04-13-009",
+    "timestamp": "2026-04-13T11:34:00Z",
+    "facilityId": "fac-tata-ijmuiden",
+    "facilityName": "Tata Steel IJmuiden",
+    "delta": 3.0,
+    "status": "resolved",
+    "severity": "warning",
+    "message": "Effluent temperature returned to seasonal baseline."
+  },
+  {
+    "id": "alert-2026-04-08-010",
+    "timestamp": "2026-04-08T16:22:00Z",
+    "facilityId": "fac-suspect-westpoort",
+    "facilityName": "Unidentified Discharge — Westpoort",
+    "delta": 3.7,
+    "status": "resolved",
+    "severity": "warning",
+    "message": "First detection of recurring anomaly. Watch list opened."
+  }
+]
