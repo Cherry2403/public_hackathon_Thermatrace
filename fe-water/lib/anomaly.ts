@@ -18,9 +18,10 @@ export function summarizeReadings(readings: TempReading[]) {
   let max = -Infinity;
   let min = Infinity;
   for (const r of readings) {
-    sum += r.delta;
-    if (r.delta > max) max = r.delta;
-    if (r.delta < min) min = r.delta;
+    const delta = r.actual - r.predicted;
+    sum += delta;
+    if (delta > max) max = delta;
+    if (delta < min) min = delta;
   }
   return {
     avgDelta: Number((sum / readings.length).toFixed(2)),

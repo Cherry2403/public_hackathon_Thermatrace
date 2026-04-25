@@ -2,7 +2,6 @@
 
 import { KPIBar } from "@/components/dashboard/KPIBar";
 import { TempComparisonChart } from "@/components/dashboard/TempComparisonChart";
-import { AnomalyScoreChart } from "@/components/dashboard/AnomalyScoreChart";
 import { FacilityTable } from "@/components/dashboard/FacilityTable";
 import { TopOffendersChart } from "@/components/dashboard/TopOffendersChart";
 import { AlertFeed } from "@/components/dashboard/AlertFeed";
@@ -37,19 +36,20 @@ export default function DashboardPage() {
           loading={loading}
         />
 
-        {/* 2-column grid */}
+        {/* Row 1: temperature chart + top offenders */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <TempComparisonChart />
-          <AnomalyScoreChart />
           <TopOffendersChart facilities={facilities} loading={loading} />
+        </div>
+
+        {/* Row 2: hotspot correlation + alert feed */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <CorrelationPanel facilities={facilities} hotspots={hotspots} loading={loading} />
           <AlertFeed alerts={alerts} loading={loading} />
         </div>
 
         {/* Full-width facility table */}
         <FacilityTable facilities={facilities} hotspots={hotspots} loading={loading} />
-
-        {/* Hotspot → source correlation */}
-        <CorrelationPanel facilities={facilities} hotspots={hotspots} loading={loading} />
       </section>
     </ErrorBoundary>
   );
