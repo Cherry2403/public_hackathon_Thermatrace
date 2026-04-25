@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.5.2",
+    "earthengine-api>=1.7.22",
     "fastapi>=0.136.1",
     "openeo>=0.47.0",
     "pyproj>=3.7.2",
