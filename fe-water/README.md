@@ -11,7 +11,7 @@ HeatWatch ingests Landsat 8 Band 10 (TIRS1) thermal infrared data and compares i
 
 **Core capabilities:**
 
-- **3-Layer Thermal Map** — Switch between Predicted, Real-Time, and Combined views
+- **3-Layer Thermal Map** — Toggle Predicted and Real-Time layers independently; when both are on, Combined view activates automatically showing the delta
 - **Hotspot Detection** — Visual heatmap overlay marking temperature anomalies
 - **Root Cause Tracing** — Water flow direction arrows pointing back to suspect sources
 - **Facility Drill-Down** — Click any data center or factory marker to see live info, latest news, and related alerts
@@ -22,11 +22,64 @@ HeatWatch ingests Landsat 8 Band 10 (TIRS1) thermal infrared data and compares i
 
 ## Map Layers
 
-| Layer | What It Shows |
-|---|---|
-| **Prediction** | Expected temperature from baseline model |
-| **Real-Time** | Actual measurements from Landsat 8 TIRS1 |
-| **Combined** | Delta heatmap — deviation = potential problem |
+Layers are additive, not mutually exclusive. Each can be toggled on/off independently via floating controls on the map.
+
+| Layer | Toggle | What It Shows |
+|---|---|---|
+| **Prediction** | on/off | Expected temperature from baseline model |
+| **Real-Time** | on/off | Actual measurements from Landsat 8 TIRS1 |
+| **Combined** | auto (both on) | Delta heatmap — where real > predicted = anomaly zone |
+
+When both Prediction and Real-Time are enabled, the Combined view activates automatically and renders the temperature delta as a color-coded overlay.
+
+---
+
+## Pages
+
+### Map (Homepage `/`)
+
+The primary interface. Satellite map with thermal overlays, facility markers, and hotspot indicators. Designed for situational awareness — see the full picture at a glance, click into detail when needed.
+
+### Dashboard (`/dashboard`)
+
+A data-heavy analysis page separate from the map. Built for deeper investigation, trend reading, and facility accountability. The dashboard does not show a map — it shows **numbers, patterns, and comparisons** that the map cannot communicate.
+
+**KPI Bar (top row)**
+- Total active hotspots right now
+- Number of facilities currently over threshold
+- Worst anomaly delta recorded today (°C above baseline)
+- Last satellite pass timestamp
+
+**Predicted vs Real-Time Comparison Chart**
+- Line chart: predicted temperature curve vs actual readings over time
+- Highlight bands showing when and how far real diverged from predicted
+- Selectable time range: last 24h / 7d / 30d
+- Per-region or per-facility filter
+
+**Anomaly Score Over Time**
+- Area chart showing the cumulative anomaly index per day
+- Useful for spotting gradual escalation vs sudden spikes
+- Color bands: normal / elevated / critical
+
+**Facility Tracking Table**
+- One row per monitored data center / factory / suspect site
+- Columns: Name, Location, Current Temp, Predicted Temp, Delta, Status (Normal / Warning / Critical), Last Updated
+- Sortable and filterable — e.g. sort by worst delta, filter by Critical only
+- Click a row → opens the same detail panel as clicking on the map marker
+- Shows latest news snippet and a mini sparkline for that facility's recent readings
+
+**Top Offenders Ranking**
+- Bar chart of facilities ranked by average delta over selected time period
+- Quickly answers: which facility is responsible for the most thermal pollution
+
+**Alert History Feed**
+- Chronological log of all triggered alerts
+- Each entry: timestamp, facility name, delta value, status (resolved / ongoing)
+- Filter by severity or facility
+
+**Correlation Panel**
+- Shows which hotspots on the map correlate with which facilities
+- E.g. "Hotspot #3 — 87% probability source: [Facility X], based on flow direction and temperature gradient"
 
 ---
 
