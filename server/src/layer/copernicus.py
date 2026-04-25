@@ -62,8 +62,8 @@ def _tile_to_bbox(x: int, y: int, z: int) -> list[float]:
     ]
 
 
-@router.get("/thermal/{z}/{x}/{y}")
-def layer_thermal(z: int, x: int, y: int):
+@router.get("/copernicus/{z}/{x}/{y}")
+def layer_copernicus(z: int, x: int, y: int):
     key = (z, x, y)
     if key not in _tile_cache:
         bbox = _tile_to_bbox(x, y, z)
