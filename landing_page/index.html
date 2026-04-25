@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThermaWatch — Thermal Water Intelligence</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0A0F1E;
+      --surface:#111827;
+      --border: #1f2937;
+      --teal:   #00D4AA;
+      --orange: #FF6B35;
+      --red:    #E63946;
+      --blue:   #378ADD;
+      --text:   #F9FAFB;
+      --muted:  #6B7280;
+      --secondary: #D1D5DB;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--navy);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,15,30,0.88);
+      backdrop-filter: blur(12px);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 14px rgba(230,57,70,0.75);
+      animation: dot-pulse 2s ease-in-out infinite;
+    }
+    @keyframes dot-pulse {
+      0%,100% { box-shadow: 0 0 10px rgba(230,57,70,0.6); }
+      50%      { box-shadow: 0 0 20px rgba(230,57,70,1); }
+    }
+    .nav-links { display: flex; gap: 4px; font-size: 14px; }
+    .nav-links a {
+      padding: 6px 12px;
+      border-radius: 6px;
+      color: var(--secondary);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-links a:hover { background: var(--surface); color: var(--text); }
+    .nav-status {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-dot-green {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    /* ── HERO SCENE WRAPPER ── */
+    .hero {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 0;
+    }
+    .hero-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .hero-header h1 {
+      font-size: clamp(26px, 4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+    }
+    .hero-header h1 span { color: var(--teal); }
+    .hero-header p {
+      margin-top: 12px;
+      font-size: 15px;
+      color: var(--secondary);
+      max-width: 580px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ── SCENE CONTAINER ── */
+    .scene-wrap {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: #020610;
+    }
+    .scene-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ── SCENE LABELS OVERLAY ── */
+    .scene-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .label {
+      position: absolute;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--teal);
+      opacity: 0.75;
+      white-space: nowrap;
+    }
+    .label::before {
+      content: '▸ ';
+      font-size: 8px;
+    }
+
+    /* ─────────────────────────────────────────
+       SVG ANIMATION KEYFRAMES
+    ───────────────────────────────────────── */
+
+    /* Thermal gradient breathing */
+    @keyframes th1 {
+      0%,100% { opacity: 0.78; transform: scale(1); }
+      50%      { opacity: 1;    transform: scale(1.09); }
+    }
+    @keyframes th2 {
+      0%,100% { opacity: 0.68; transform: scale(1); }
+      50%      { opacity: 0.92; transform: scale(1.07); }
+    }
+    @keyframes th3 {
+      0%,100% { opacity: 0.6;  transform: scale(1); }
+      50%      { opacity: 0.88; transform: scale(1.11); }
+    }
+    .th1 { animation: th1 5s   ease-in-out infinite both; transform-origin: 350px 405px; }
+    .th2 { animation: th2 4.5s ease-in-out infinite both; transform-origin: 640px 445px; animation-delay: -1.6s; }
+    .th3 { animation: th3 6s   ease-in-out infinite both; transform-origin: 870px 405px; animation-delay: -3.1s; }
+
+    /* Orbit dashes scroll */
+    @keyframes od1 { to { stroke-dashoffset: -280; } }
+    @keyframes od2 { to { stroke-dashoffset: -380; } }
+    .od1 { animation: od1 12s linear infinite; }
+    .od2 { animation: od2 20s linear infinite; }
+
+    /* Scan beam pulse */
+    @keyframes sb {
+      0%,100% { opacity: 0.05; }
+      50%      { opacity: 0.16; }
+    }
+    .sb  { animation: sb 3s   ease-in-out infinite both; }
+    .sb2 { animation: sb 3.6s ease-in-out infinite both; animation-delay: -1.2s; }
+
+    /* Data transmission beam — sat1 (12s orbit), visible on left pass ~t=5-7s */
+    @keyframes db1 {
+      0%,37%  { opacity: 0; stroke-dashoffset:  70; }
+      45%     { opacity: 0.8; stroke-dashoffset:  0; }
+      56%     { opacity: 0.8; stroke-dashoffset: -70; }
+      63%,100%{ opacity: 0; stroke-dashoffset:-140; }
+    }
+    /* Data beam — sat2 (20s orbit), left pass ~t=9-11s */
+    @keyframes db2 {
+      0%,43%  { opacity: 0; stroke-dashoffset:  55; }
+      49%     { opacity: 0.65; stroke-dashoffset:  0; }
+      57%     { opacity: 0.65; stroke-dashoffset: -55; }
+      63%,100%{ opacity: 0; stroke-dashoffset:-110; }
+    }
+    .db1 { animation: db1 12s linear infinite both; }
+    .db2 { animation: db2 20s linear infinite both; animation-delay: -4s; }
+
+    /* Pipe glow pulse */
+    @keyframes pg {
+      0%,100% { opacity: 0.75; }
+      50%      { opacity: 1; }
+    }
+    .pg { animation: pg 1.8s ease-in-out infinite both; }
+
+    /* Building window flicker */
+    @keyframes wf { 0%,100% { opacity: 0.65; } 50% { opacity: 0.95; } }
+
+    /* ── INFO GRID ── */
+    .info-grid {
+      max-width: 1200px;
+      margin: 28px auto 0;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .info-card .ic-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .info-card .ic-value {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .info-card .ic-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .c-teal  { color: var(--teal); }
+    .c-orange{ color: var(--orange); }
+    .c-red   { color: var(--red); }
+    .c-blue  { color: var(--blue); }
+
+    /* ── LEGEND STRIP ── */
+    .legend-strip {
+      max-width: 1200px;
+      margin: 20px auto 40px;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .leg-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .leg-line {
+      width: 20px; height: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 640px) {
+      .scene-wrap { height: 340px; }
+      .nav-status { display: none; }
+      /* hide sat2 on mobile — done via class .mob-hide in SVG */
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-brand" href="#">
+      <span class="brand-dot"></span>
+      ThermaWatch
+      <span style="font-size:11px;font-weight:400;color:var(--muted)">Thermal Intelligence</span>
+    </a>
+    <div class="nav-links">
+      <a href="#">Overview</a>
+      <a href="#">Technology</a>
+      <a href="#">Data</a>
+    </div>
+    <div class="nav-status">
+      <span class="status-dot-green"></span>
+      Landsat 8 · Band 10 active
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-header">
+    <h1>Satellite Thermal Monitoring<br><span>for Water Body Intelligence</span></h1>
+    <p>
+      Real-time detection of industrial thermal discharge using multi-spectral
+      satellite imagery, in-water sensor networks, and anomaly AI.
+    </p>
+  </div>
+
+  <!-- ANIMATED SCENE -->
+  <div class="scene-wrap">
+
+    <svg viewBox="0 0 1200 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <!-- Orbit motion paths -->
+        <path id="orb1" d="M 860,112 A 260,60 0 0,1 340,112 A 260,60 0 0,1 860,112"/>
+        <path id="orb2" d="M 990,90 A 390,72 0 0,1 210,90 A 390,72 0 0,1 990,90"/>
+
+        <!-- Sky gradient -->
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#010408"/>
+          <stop offset="100%" stop-color="#0B1A30"/>
+        </linearGradient>
+
+        <!-- Water gradient -->
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#0D3B5E"/>
+          <stop offset="42%"  stop-color="#092940"/>
+          <stop offset="100%" stop-color="#030C16"/>
+        </linearGradient>
+
+        <!-- Thermal overlays (userSpaceOnUse = absolute pixel coords) -->
+        <radialGradient id="th1g" cx="350" cy="405" r="310" gradientUnits="userSpaceOnUse">
+          <stop offset="0%"   stop-color="#E63946" stop-opacity="0.7"/>
+          <stop offset="38%"  stop-color="#FF6B35" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#0D3B5E" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="th2g" cx="640" cy="445" r="245" gradientUnits="userSpaceOnUse">
+          <stop offset="0%"   stop-color="#FF6B35" stop-opacity="0.55"/>
+          <stop offset="48%"  stop-color="#FF8C42" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#0D3B5E" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="th3g" cx="870" cy="405" r="195" gradientUnits="userSpaceOnUse">
+          <stop offset="0%"   stop-color="#FF6B35" stop-opacity="0.48"/>
+          <stop offset="100%" stop-color="#0D3B5E" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Horizon glow -->
+        <linearGradient id="horiz" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#FF6B35" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#FF6B35" stop-opacity="0.11"/>
+        </linearGradient>
+
+        <!-- Pipe glow filter -->
+        <filter id="glow-pipe" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+
+        <!-- Hotspot glow filter -->
+        <filter id="glow-hot" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+
+        <!-- Satellite glow filter -->
+        <filter id="glow-sat" x="-120%" y="-120%" width="340%" height="340%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- ══════════════════════════════════════════
+           1. SKY BACKGROUND
+      ══════════════════════════════════════════ -->
+      <rect width="1200" height="560" fill="url(#sky)"/>
+
+      <!-- ══════════════════════════════════════════
+           2. STARS
+      ══════════════════════════════════════════ -->
+      <circle cx="45"   cy="12"  r="0.7" fill="white" opacity="0.5"/>
+      <circle cx="115"  cy="28"  r="0.9" fill="white" opacity="0.7"/>
+      <circle cx="190"  cy="8"   r="0.6" fill="white" opacity="0.4"/>
+      <circle cx="262"  cy="44"  r="1.0" fill="white" opacity="0.8"/>
+      <circle cx="332"  cy="18"  r="0.7" fill="white" opacity="0.6"/>
+      <circle cx="422"  cy="37"  r="0.8" fill="white" opacity="0.5"/>
+      <circle cx="76"   cy="84"  r="0.6" fill="white" opacity="0.35"/>
+      <circle cx="154"  cy="174" r="0.7" fill="white" opacity="0.45"/>
+      <circle cx="232"  cy="133" r="0.5" fill="white" opacity="0.3"/>
+      <circle cx="530"  cy="22"  r="0.9" fill="white" opacity="0.65"/>
+      <circle cx="618"  cy="41"  r="0.6" fill="white" opacity="0.4"/>
+      <circle cx="702"  cy="14"  r="1.1" fill="white" opacity="0.75"/>
+      <circle cx="782"  cy="54"  r="0.7" fill="white" opacity="0.5"/>
+      <circle cx="857"  cy="24"  r="0.8" fill="white" opacity="0.6"/>
+      <circle cx="942"  cy="11"  r="0.6" fill="white" opacity="0.45"/>
+      <circle cx="1022" cy="37"  r="1.0" fill="white" opacity="0.7"/>
+      <circle cx="1102" cy="17"  r="0.7" fill="white" opacity="0.55"/>
+      <circle cx="1162" cy="47"  r="0.9" fill="white" opacity="0.65"/>
+      <circle cx="36"   cy="159" r="0.5" fill="white" opacity="0.3"/>
+      <circle cx="112"  cy="208" r="0.7" fill="white" opacity="0.4"/>
+      <circle cx="470"  cy="196" r="0.6" fill="white" opacity="0.35"/>
+      <circle cx="734"  cy="212" r="0.5" fill="white" opacity="0.3"/>
+      <circle cx="852"  cy="192" r="0.8" fill="white" opacity="0.45"/>
+      <circle cx="962"  cy="207" r="0.6" fill="white" opacity="0.35"/>
+      <circle cx="1082" cy="186" r="0.7" fill="white" opacity="0.4"/>
+      <circle cx="1172" cy="216" r="0.5" fill="white" opacity="0.3"/>
+      <circle cx="388"  cy="167" r="0.6" fill="white" opacity="0.35"/>
+      <circle cx="568"  cy="196" r="0.7" fill="white" opacity="0.4"/>
+      <circle cx="672"  cy="174" r="0.5" fill="white" opacity="0.3"/>
+      <circle cx="494"  cy="140" r="0.6" fill="white" opacity="0.35"/>
+      <circle cx="1140" cy="138" r="0.8" fill="white" opacity="0.45"/>
+
+      <!-- ══════════════════════════════════════════
+           3. ORBIT ELLIPSES (dashed, animated)
+      ══════════════════════════════════════════ -->
+      <!-- Orbit 1 — inner, faster -->
+      <ellipse cx="600" cy="112" rx="260" ry="60"
+               fill="none" stroke="#378ADD" stroke-width="0.9" stroke-opacity="0.28"
+               stroke-dasharray="8 6" class="od1"/>
+      <!-- Orbit 2 — outer, slower -->
+      <ellipse cx="600" cy="90" rx="390" ry="72"
+               fill="none" stroke="#378ADD" stroke-width="0.7" stroke-opacity="0.18"
+               stroke-dasharray="11 8" class="od2"/>
+
+      <!-- ══════════════════════════════════════════
+           4. DATA CENTER BUILDING (right side)
+      ══════════════════════════════════════════ -->
+      <!-- Main block -->
+      <rect x="960" y="150" width="220" height="107" fill="#070D1B" stroke="#182E48" stroke-width="1.5"/>
+      <!-- Upper mechanical floor -->
+      <rect x="988" y="133" width="62"  height="20" fill="#060B17" stroke="#122540" stroke-width="1"/>
+      <rect x="1090" y="138" width="52" height="15" fill="#060B17" stroke="#122540" stroke-width="1"/>
+      <!-- Cooling vents on roof -->
+      <rect x="967" y="148" width="218" height="5" fill="#0C1D30" stroke="#1A3550" stroke-width="0.8"/>
+
+      <!-- Windows — animated fill flicker -->
+      <rect x="972"  y="163" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 2.2s ease-in-out infinite both; animation-delay:0s"/>
+      <rect x="1014" y="163" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 2.5s ease-in-out infinite both; animation-delay:0.3s"/>
+      <rect x="1056" y="163" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 3.0s ease-in-out infinite both; animation-delay:0.7s"/>
+      <rect x="1098" y="163" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 2.8s ease-in-out infinite both; animation-delay:0.5s"/>
+      <rect x="972"  y="192" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 2.3s ease-in-out infinite both; animation-delay:1.1s"/>
+      <rect x="1014" y="192" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 1.9s ease-in-out infinite both; animation-delay:0.4s"/>
+      <rect x="1056" y="192" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 2.6s ease-in-out infinite both; animation-delay:0.9s"/>
+      <rect x="1098" y="192" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 2.1s ease-in-out infinite both; animation-delay:1.4s"/>
+      <rect x="972"  y="221" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 2.4s ease-in-out infinite both; animation-delay:0.6s"/>
+      <rect x="1014" y="221" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 2.9s ease-in-out infinite both; animation-delay:0.2s"/>
+      <rect x="1056" y="221" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 2.7s ease-in-out infinite both; animation-delay:1.0s"/>
+      <rect x="1098" y="221" width="22" height="17" rx="1" fill="#0E3658" style="animation:wf 2.0s ease-in-out infinite both; animation-delay:1.6s"/>
+
+      <!-- ══════════════════════════════════════════
+           5. DISCHARGE PIPE
+      ══════════════════════════════════════════ -->
+      <!-- Pipe body (outer glow) -->
+      <path d="M 960,235 L 872,235 L 872,272"
+            fill="none" stroke="#FF6B35" stroke-width="7" stroke-linecap="round"
+            filter="url(#glow-pipe)" class="pg"/>
+      <!-- Pipe bright inner -->
+      <path d="M 960,235 L 872,235 L 872,272"
+            fill="none" stroke="#FFA060" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+      <!-- Pipe cap at outlet -->
+      <rect x="866" y="268" width="12" height="8" rx="2" fill="#FF6B35" filter="url(#glow-pipe)"/>
+
+      <!-- Pipe flow particles — 5 dots animated along pipe path -->
+      <circle r="3.5" fill="#FF8C42" opacity="0">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0s"
+          path="M 958,235 L 872,235 L 872,308" calcMode="linear"/>
+        <animate attributeName="opacity" values="0;1;1;0.2;0"
+          keyTimes="0;0.06;0.7;0.88;1" dur="1.8s" repeatCount="indefinite" begin="0s"/>
+      </circle>
+      <circle r="3.5" fill="#FF8C42" opacity="0">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.36s"
+          path="M 958,235 L 872,235 L 872,308" calcMode="linear"/>
+        <animate attributeName="opacity" values="0;1;1;0.2;0"
+          keyTimes="0;0.06;0.7;0.88;1" dur="1.8s" repeatCount="indefinite" begin="0.36s"/>
+      </circle>
+      <circle r="3.5" fill="#FF8C42" opacity="0">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.72s"
+          path="M 958,235 L 872,235 L 872,308" calcMode="linear"/>
+        <animate attributeName="opacity" values="0;1;1;0.2;0"
+          keyTimes="0;0.06;0.7;0.88;1" dur="1.8s" repeatCount="indefinite" begin="0.72s"/>
+      </circle>
+      <circle r="3.5" fill="#FF8C42" opacity="0">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="1.08s"
+          path="M 958,235 L 872,235 L 872,308" calcMode="linear"/>
+        <animate attributeName="opacity" values="0;1;1;0.2;0"
+          keyTimes="0;0.06;0.7;0.88;1" dur="1.8s" repeatCount="indefinite" begin="1.08s"/>
+      </circle>
+      <circle r="3.5" fill="#FF8C42" opacity="0">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="1.44s"
+          path="M 958,235 L 872,235 L 872,308" calcMode="linear"/>
+        <animate attributeName="opacity" values="0;1;1;0.2;0"
+          keyTimes="0;0.06;0.7;0.88;1" dur="1.8s" repeatCount="indefinite" begin="1.44s"/>
+      </circle>
+
+      <!-- ══════════════════════════════════════════
+           6. SATELLITE 2 — slow outer orbit (20s)
+              drawn BEFORE water so it's behind at bottom of orbit
+      ══════════════════════════════════════════ -->
+      <g filter="url(#glow-sat)">
+        <!-- Scan beam cone (subtle, teal) -->
+        <polygon points="0,-2 -30,44 30,44" fill="#00D4AA" class="sb2"/>
+        <!-- Left solar panel -->
+        <rect x="-25" y="-3.5" width="17" height="7" rx="1" fill="#1A3A6A" stroke="#378ADD" stroke-width="0.8"/>
+        <!-- Right solar panel -->
+        <rect x="8"   y="-3.5" width="17" height="7" rx="1" fill="#1A3A6A" stroke="#378ADD" stroke-width="0.8"/>
+        <!-- Panel detail lines -->
+        <line x1="-17" y1="-3.5" x2="-17" y2="3.5" stroke="#378ADD" stroke-width="0.4" stroke-opacity="0.5"/>
+        <line x1="17"  y1="-3.5" x2="17"  y2="3.5" stroke="#378ADD" stroke-width="0.4" stroke-opacity="0.5"/>
+        <!-- Body -->
+        <rect x="-8" y="-5.5" width="16" height="11" rx="1.5" fill="#2A3A5A" stroke="#378ADD" stroke-width="1"/>
+        <!-- Antenna stem + dish -->
+        <line x1="0" y1="5.5" x2="0" y2="13" stroke="#00D4AA" stroke-width="1"/>
+        <circle cx="0" cy="14" r="2" fill="none" stroke="#00D4AA" stroke-width="0.8"/>
+        <!-- Blink light -->
+        <circle cx="6" cy="-3" r="1.5" fill="#00D4AA">
+          <animate attributeName="opacity" values="1;0.05;1" dur="2.1s" repeatCount="indefinite"/>
+        </circle>
+        <animateMotion dur="20s" repeatCount="indefinite" rotate="0" calcMode="linear">
+          <mpath href="#orb2"/>
+        </animateMotion>
+      </g>
+
+      <!-- ══════════════════════════════════════════
+           7. WATER BODY
+      ══════════════════════════════════════════ -->
+      <rect x="0" y="253" width="1200" height="307" fill="url(#water)"/>
+
+      <!-- ══════════════════════════════════════════
+           8. THERMAL GRADIENT BREATHING
+      ══════════════════════════════════════════ -->
+      <ellipse cx="350" cy="405" rx="315" ry="178" fill="url(#th1g)" class="th1"/>
+      <ellipse cx="640" cy="445" rx="258" ry="148" fill="url(#th2g)" class="th2"/>
+      <ellipse cx="870" cy="405" rx="198" ry="128" fill="url(#th3g)" class="th3"/>
+
+      <!-- ══════════════════════════════════════════
+           9. WAVES — 3 morphing SVG layers
+      ══════════════════════════════════════════ -->
+      <!-- Wave 3 — deepest/darkest -->
+      <path fill="#1A5E8A" fill-opacity="0.28">
+        <animate attributeName="d"
+          values="M 0,285 C 200,276 400,294 600,285 C 800,276 1000,294 1200,285 L 1200,560 L 0,560 Z;
+                  M 0,292 C 200,283 400,301 600,292 C 800,283 1000,301 1200,292 L 1200,560 L 0,560 Z;
+                  M 0,285 C 200,276 400,294 600,285 C 800,276 1000,294 1200,285 L 1200,560 L 0,560 Z"
+          dur="7s" repeatCount="indefinite" calcMode="ease-in-out"/>
+      </path>
+
+      <!-- Wave 2 — middle -->
+      <path fill="#1E6E9E" fill-opacity="0.34">
+        <animate attributeName="d"
+          values="M 0,272 C 120,260 280,284 420,272 C 560,260 720,284 880,272 C 1000,260 1120,284 1200,272 L 1200,560 L 0,560 Z;
+                  M 0,279 C 120,267 280,291 420,279 C 560,267 720,291 880,279 C 1000,267 1120,291 1200,279 L 1200,560 L 0,560 Z;
+                  M 0,272 C 120,260 280,284 420,272 C 560,260 720,284 880,272 C 1000,260 1120,284 1200,272 L 1200,560 L 0,560 Z"
+          dur="5.5s" repeatCount="indefinite" calcMode="ease-in-out"/>
+      </path>
+
+      <!-- Wave 1 — topmost/brightest -->
+      <path fill="#2480B8" fill-opacity="0.48">
+        <animate attributeName="d"
+          values="M 0,260 C 150,247 300,273 450,260 C 600,247 750,273 900,260 C 1050,247 1150,273 1200,260 L 1200,560 L 0,560 Z;
+                  M 0,268 C 150,255 300,281 450,268 C 600,255 750,281 900,268 C 1050,255 1150,281 1200,268 L 1200,560 L 0,560 Z;
+                  M 0,260 C 150,247 300,273 450,260 C 600,247 750,273 900,260 C 1050,247 1150,273 1200,260 L 1200,560 L 0,560 Z"
+          dur="4s" repeatCount="indefinite" calcMode="ease-in-out"/>
+      </path>
+
+      <!-- Warm horizon glow where sky meets water -->
+      <rect x="0" y="208" width="1200" height="56" fill="url(#horiz)"/>
+
+      <!-- ══════════════════════════════════════════
+           10. GROUND TRACK COVERAGE ELLIPSES
+      ══════════════════════════════════════════ -->
+      <!-- Sat1 footprint — moves in sync with 12s orbit -->
+      <ellipse cx="600" cy="262" rx="82" ry="10"
+               fill="none" stroke="#00D4AA" stroke-width="0.9"
+               stroke-dasharray="6 4" opacity="0.17">
+        <animateTransform attributeName="transform" type="translate"
+          values="260,0;-260,0;260,0" keyTimes="0;0.5;1"
+          dur="12s" repeatCount="indefinite" calcMode="ease-in-out" additive="sum"/>
+      </ellipse>
+      <!-- Sat2 footprint — moves with 20s orbit -->
+      <ellipse cx="600" cy="266" rx="110" ry="13"
+               fill="none" stroke="#378ADD" stroke-width="0.7"
+               stroke-dasharray="9 6" opacity="0.12">
+        <animateTransform attributeName="transform" type="translate"
+          values="390,0;-390,0;390,0" keyTimes="0;0.5;1"
+          dur="20s" repeatCount="indefinite" calcMode="ease-in-out" additive="sum"/>
+      </ellipse>
+
+      <!-- ══════════════════════════════════════════
+           11. HOTSPOT INDICATORS
+      ══════════════════════════════════════════ -->
+      <!-- Hotspot 1 — primary discharge zone (350, 405) -->
+      <g filter="url(#glow-hot)">
+        <!-- Sonar ring A -->
+        <circle cx="350" cy="405" fill="none" stroke="#E63946" stroke-width="1.8">
+          <animate attributeName="r" values="16;58" dur="2.4s" repeatCount="indefinite" calcMode="ease-out"/>
+          <animate attributeName="stroke-opacity" values="0.9;0" dur="2.4s" repeatCount="indefinite" calcMode="ease-out"/>
+        </circle>
+        <!-- Sonar ring B (second ripple, staggered) -->
+        <circle cx="350" cy="405" fill="none" stroke="#E63946" stroke-width="1">
+          <animate attributeName="r" values="16;58" dur="2.4s" repeatCount="indefinite" calcMode="ease-out" begin="1.2s"/>
+          <animate attributeName="stroke-opacity" values="0.55;0" dur="2.4s" repeatCount="indefinite" calcMode="ease-out" begin="1.2s"/>
+        </circle>
+        <!-- Inner fill pulse -->
+        <circle cx="350" cy="405" fill="#E63946">
+          <animate attributeName="r" values="7;14;7" dur="2.4s" repeatCount="indefinite" calcMode="ease-in-out"/>
+          <animate attributeName="fill-opacity" values="0.95;0.5;0.95" dur="2.4s" repeatCount="indefinite" calcMode="ease-in-out"/>
+        </circle>
+      </g>
+
+      <!-- Hotspot 2 — secondary (640, 445) -->
+      <g filter="url(#glow-hot)">
+        <circle cx="640" cy="445" fill="none" stroke="#FF6B35" stroke-width="1.6">
+          <animate attributeName="r" values="13;46" dur="3s" repeatCount="indefinite" calcMode="ease-out" begin="0.9s"/>
+          <animate attributeName="stroke-opacity" values="0.85;0" dur="3s" repeatCount="indefinite" calcMode="ease-out" begin="0.9s"/>
+        </circle>
+        <circle cx="640" cy="445" fill="none" stroke="#FF6B35" stroke-width="0.8">
+          <animate attributeName="r" values="13;46" dur="3s" repeatCount="indefinite" calcMode="ease-out" begin="2.4s"/>
+          <animate attributeName="stroke-opacity" values="0.5;0" dur="3s" repeatCount="indefinite" calcMode="ease-out" begin="2.4s"/>
+        </circle>
+        <circle cx="640" cy="445" fill="#FF6B35">
+          <animate attributeName="r" values="5;11;5" dur="3s" repeatCount="indefinite" calcMode="ease-in-out" begin="0.9s"/>
+          <animate attributeName="fill-opacity" values="0.9;0.45;0.9" dur="3s" repeatCount="indefinite" calcMode="ease-in-out" begin="0.9s"/>
+        </circle>
+      </g>
+
+      <!-- Hotspot 3 — deeper plume (480, 500) -->
+      <g filter="url(#glow-hot)">
+        <circle cx="480" cy="500" fill="none" stroke="#E63946" stroke-width="1.5">
+          <animate attributeName="r" values="10;38" dur="3.5s" repeatCount="indefinite" calcMode="ease-out" begin="1.6s"/>
+          <animate attributeName="stroke-opacity" values="0.75;0" dur="3.5s" repeatCount="indefinite" calcMode="ease-out" begin="1.6s"/>
+        </circle>
+        <circle cx="480" cy="500" fill="#E63946">
+          <animate attributeName="r" values="4;10;4" dur="3.5s" repeatCount="indefinite" calcMode="ease-in-out" begin="1.6s"/>
+          <animate attributeName="fill-opacity" values="0.88;0.4;0.88" dur="3.5s" repeatCount="indefinite" calcMode="ease-in-out" begin="1.6s"/>
+        </circle>
+      </g>
+
+      <!-- ══════════════════════════════════════════
+           12. SENSOR NODES
+      ══════════════════════════════════════════ -->
+      <!-- Sensor 1 -->
+      <line x1="150" y1="347" x2="150" y2="372" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="2 2"/>
+      <circle cx="150" cy="341" r="5.5" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.72">
+        <animate attributeName="fill" values="#00D4AA;#FF6B35;#00D4AA" dur="3.2s" repeatCount="indefinite" begin="0s"/>
+      </circle>
+
+      <!-- Sensor 2 -->
+      <line x1="272" y1="442" x2="272" y2="467" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="2 2"/>
+      <circle cx="272" cy="436" r="5.5" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.72">
+        <animate attributeName="fill" values="#00D4AA;#FF6B35;#00D4AA" dur="2.8s" repeatCount="indefinite" begin="0.7s"/>
+      </circle>
+
+      <!-- Sensor 3 -->
+      <line x1="442" y1="378" x2="442" y2="403" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="2 2"/>
+      <circle cx="442" cy="372" r="5.5" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.72">
+        <animate attributeName="fill" values="#00D4AA;#FF6B35;#00D4AA" dur="3.5s" repeatCount="indefinite" begin="1.3s"/>
+      </circle>
+
+      <!-- Sensor 4 -->
+      <line x1="562" y1="489" x2="562" y2="514" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="2 2"/>
+      <circle cx="562" cy="483" r="5.5" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.72">
+        <animate attributeName="fill" values="#00D4AA;#FF6B35;#00D4AA" dur="2.9s" repeatCount="indefinite" begin="0.4s"/>
+      </circle>
+
+      <!-- Sensor 5 -->
+      <line x1="714" y1="416" x2="714" y2="441" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="2 2"/>
+      <circle cx="714" cy="410" r="5.5" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.72">
+        <animate attributeName="fill" values="#00D4AA;#FF6B35;#00D4AA" dur="3.3s" repeatCount="indefinite" begin="1.9s"/>
+      </circle>
+
+      <!-- Sensor 6 -->
+      <line x1="792" y1="527" x2="792" y2="552" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="2 2"/>
+      <circle cx="792" cy="521" r="5.5" stroke="#00D4AA" stroke-width="1" stroke-opacity="0.72">
+        <animate attributeName="fill" values="#00D4AA;#FF6B35;#00D4AA" dur="2.7s" repeatCount="indefinite" begin="0.9s"/>
+      </circle>
+
+      <!-- ══════════════════════════════════════════
+           13. SATELLITE 1 — fast inner orbit (12s)
+               drawn AFTER water — appears above it
+      ══════════════════════════════════════════ -->
+      <g filter="url(#glow-sat)">
+        <!-- Scan beam -->
+        <polygon points="0,-2 -23,37 23,37" fill="#00D4AA" class="sb"/>
+        <!-- Left panel -->
+        <rect x="-21" y="-3" width="14" height="6" rx="1" fill="#1A3A6A" stroke="#378ADD" stroke-width="0.8"/>
+        <!-- Right panel -->
+        <rect x="7"   y="-3" width="14" height="6" rx="1" fill="#1A3A6A" stroke="#378ADD" stroke-width="0.8"/>
+        <!-- Panel divider lines -->
+        <line x1="-14" y1="-3" x2="-14" y2="3" stroke="#378ADD" stroke-width="0.4" stroke-opacity="0.5"/>
+        <line x1="14"  y1="-3" x2="14"  y2="3" stroke="#378ADD" stroke-width="0.4" stroke-opacity="0.5"/>
+        <!-- Body -->
+        <rect x="-6.5" y="-5" width="13" height="10" rx="1.5" fill="#2A3A5A" stroke="#378ADD" stroke-width="1"/>
+        <!-- Antenna -->
+        <line x1="0" y1="5" x2="0" y2="12" stroke="#00D4AA" stroke-width="1"/>
+        <circle cx="0" cy="13" r="1.8" fill="none" stroke="#00D4AA" stroke-width="0.8"/>
+        <!-- Red blink light -->
+        <circle cx="-4" cy="-3" r="1.5" fill="#FF6B35">
+          <animate attributeName="opacity" values="1;0;1" dur="1.3s" repeatCount="indefinite"/>
+        </circle>
+        <animateMotion dur="12s" repeatCount="indefinite" rotate="0" calcMode="linear">
+          <mpath href="#orb1"/>
+        </animateMotion>
+      </g>
+
+      <!-- ══════════════════════════════════════════
+           14. DATA TRANSMISSION BEAMS
+               Visible when respective satellite is over hotspot area
+      ══════════════════════════════════════════ -->
+      <!-- Sat1 beam: left of orbit (~x=340) at ~50% of 12s cycle → visible 37–63% -->
+      <line x1="342" y1="150" x2="342" y2="262"
+            stroke="#00D4AA" stroke-width="1.6" stroke-dasharray="6 5"
+            class="db1"/>
+      <!-- Sat2 beam: left of orbit (~x=210) at ~50% of 20s cycle → visible 43–63% -->
+      <line x1="212" y1="140" x2="212" y2="264"
+            stroke="#00D4AA" stroke-width="1.1" stroke-dasharray="5 6"
+            class="db2"/>
+
+    </svg>
+
+    <!-- Scene corner labels -->
+    <div class="scene-labels">
+      <div class="label" style="top:10px;right:14px;color:var(--blue);opacity:0.6;font-size:9px">
+        Landsat 8 · TIRS Band 10 · 30m/px
+      </div>
+      <div class="label" style="bottom:12px;left:14px;color:var(--muted);font-size:9px">
+        ▸ Amsterdam Water Network — simulated discharge scenario
+      </div>
+    </div>
+
+  </div><!-- /scene-wrap -->
+</div><!-- /hero -->
+
+<!-- INFO STATS -->
+<div class="info-grid">
+  <div class="info-card">
+    <div class="ic-label">Satellites Active</div>
+    <div class="ic-value c-blue">2</div>
+    <div class="ic-sub">Landsat 8 · Landsat 9 overpass</div>
+  </div>
+  <div class="info-card">
+    <div class="ic-label">Hotspots Detected</div>
+    <div class="ic-value c-red">3</div>
+    <div class="ic-sub">Above thermal baseline threshold</div>
+  </div>
+  <div class="info-card">
+    <div class="ic-label">In-Water Sensors</div>
+    <div class="ic-value c-teal">6</div>
+    <div class="ic-sub">Live temperature + anomaly feed</div>
+  </div>
+  <div class="info-card">
+    <div class="ic-label">Discharge Delta</div>
+    <div class="ic-value c-orange">+4.7°C</div>
+    <div class="ic-sub">Above seasonal baseline · Outlet A</div>
+  </div>
+  <div class="info-card">
+    <div class="ic-label">Detection Confidence</div>
+    <div class="ic-value c-teal">94%</div>
+    <div class="ic-sub">ML anomaly model · 7-day window</div>
+  </div>
+  <div class="info-card">
+    <div class="ic-label">Resolution</div>
+    <div class="ic-value c-blue">30m</div>
+    <div class="ic-sub">Satellite thermal pixel resolution</div>
+  </div>
+</div>
+
+<!-- LEGEND STRIP -->
+<div class="legend-strip">
+  <div class="leg-item">
+    <span class="leg-dot" style="background:#E63946;box-shadow:0 0 6px #E63946"></span>
+    Thermal hotspot · sonar ring = discharge radius
+  </div>
+  <div class="leg-item">
+    <span class="leg-dot" style="background:#00D4AA"></span>
+    In-water sensor · blinks teal/orange = live reading
+  </div>
+  <div class="leg-item">
+    <span class="leg-line" style="background:linear-gradient(90deg,#FF6B35,#FFA060)"></span>
+    Warm discharge pipe · flow particles = active pumping
+  </div>
+  <div class="leg-item">
+    <span class="leg-dot" style="background:#378ADD;border-radius:2px"></span>
+    Satellite · dashed ellipse = orbital path
+  </div>
+  <div class="leg-item">
+    <span class="leg-line" style="background:#00D4AA;opacity:0.7"></span>
+    Data beam · animates when satellite overflies hotspot
+  </div>
+  <div class="leg-item">
+    <span class="leg-line" style="background:#1E6E9E;height:6px;border-radius:3px"></span>
+    Layered wave animation · 3 depth planes
+  </div>
+</div>
+
+</body>
+</html>
