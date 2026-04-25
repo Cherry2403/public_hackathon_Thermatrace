@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Netherlands Coast — Thermal</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100vh; overflow: hidden; }
+    #map { width: 100%; height: 100%; }
+
+    #legend {
+      position: absolute;
+      bottom: 36px;
+      right: 10px;
+      background: rgba(20, 20, 30, 0.85);
+      color: #eee;
+      padding: 10px 14px 8px;
+      border-radius: 6px;
+      font: 12px/1.5 sans-serif;
+      box-shadow: 0 1px 6px rgba(0,0,0,.5);
+    }
+    #legend h4 {
+      margin-bottom: 6px;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .legend-bar {
+      width: 170px; height: 12px;
+      background: linear-gradient(to right,
+        #000080, #0000ff, #008cff, #00ffc8,
+        #00ff00, #b4ff00, #ffc800, #ff3c00, #c80000);
+      border-radius: 2px;
+      margin-bottom: 4px;
+    }
+    .legend-labels { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="legend">
+    <h4>Sea Surface Temp.</h4>
+    <div class="legend-bar"></div>
+    <div class="legend-labels"><span>10 °C</span><span>22 °C</span></div>
+  </div>
+
+  <script>
+    // ── Map ───────────────────────────────────────────────────────────
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
+      center: [4.5, 52.7],
+      zoom: 8,
+    });
+
+    map.addControl(new maplibregl.NavigationControl(), 'top-right');
+    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+    map.addControl(new maplibregl.FullscreenControl(), 'top-right');
+
+    // ── City markers ──────────────────────────────────────────────────
+    const coastalPoints = [
+      { name: 'Den Helder',      coords: [4.7606, 52.9563] },
+      { name: 'Texel',           coords: [4.7963, 53.0543] },
+      { name: 'IJmuiden',        coords: [4.6122, 52.4619] },
+      { name: 'Scheveningen',    coords: [4.2728, 52.1052] },
+      { name: 'Hook of Holland', coords: [4.1256, 51.9776] },
+      { name: 'Rotterdam',       coords: [4.4777, 51.9244] },
+      { name: 'Vlissingen',      coords: [3.5717, 51.4426] },
+    ];
+
+    map.on('load', () => {
+      map.addSource('thermal', {
+        type: 'raster',
+        tiles: [
+          'https://earthengine.googleapis.com/v1/projects/stayhydrated-494408/maps/5796b04d9075047b2db282a1a0be1541-b58944b33dcfc0a213569227ce78d254/tiles/{z}/{x}/{y}'
+        ],
+        tileSize: 256,
+      });
+
+      map.addLayer({
+        id: 'thermal-layer',
+        type: 'raster',
+        source: 'thermal',
+        paint: { 'raster-opacity': 0.8 },
+      });
+
+      coastalPoints.forEach(({ name, coords }) => {
+        const el = document.createElement('div');
+        el.style.cssText = `
+          width:10px;height:10px;background:#fff;
+          border:2px solid #1a1a2e;border-radius:50%;
+          box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer;
+        `;
+        new maplibregl.Marker({ element: el })
+          .setLngLat(coords)
+          .setPopup(new maplibregl.Popup({ offset: 14 }).setText(name))
+          .addTo(map);
+      });
+    });
+
+
+  </script>
+</body>
+</html>
