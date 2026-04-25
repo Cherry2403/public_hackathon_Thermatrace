@@ -1,0 +1,542 @@
+[
+  {
+    "date": "2026-03-27",
+    "region": "Noordzeekanaal",
+    "score": 11.9,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-27",
+    "region": "IJ",
+    "score": 3.1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-27",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-28",
+    "region": "Noordzeekanaal",
+    "score": 5,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-28",
+    "region": "IJ",
+    "score": 15.9,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-28",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-29",
+    "region": "Noordzeekanaal",
+    "score": 7.5,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-29",
+    "region": "IJ",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-29",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-30",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-30",
+    "region": "IJ",
+    "score": 11.6,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-30",
+    "region": "Amstel",
+    "score": 8.9,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-31",
+    "region": "Noordzeekanaal",
+    "score": 6.3,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-31",
+    "region": "IJ",
+    "score": 12,
+    "band": "normal"
+  },
+  {
+    "date": "2026-03-31",
+    "region": "Amstel",
+    "score": 11.6,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-01",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-01",
+    "region": "IJ",
+    "score": 10.3,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-01",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-02",
+    "region": "Noordzeekanaal",
+    "score": 2.2,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-02",
+    "region": "IJ",
+    "score": 3.6,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-02",
+    "region": "Amstel",
+    "score": 10.5,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-03",
+    "region": "Noordzeekanaal",
+    "score": 2.6,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-03",
+    "region": "IJ",
+    "score": 0.3,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-03",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-04",
+    "region": "Noordzeekanaal",
+    "score": 48.3,
+    "band": "elevated"
+  },
+  {
+    "date": "2026-04-04",
+    "region": "IJ",
+    "score": 46.4,
+    "band": "elevated"
+  },
+  {
+    "date": "2026-04-04",
+    "region": "Amstel",
+    "score": 36.4,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-05",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-05",
+    "region": "IJ",
+    "score": 1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-05",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-06",
+    "region": "Noordzeekanaal",
+    "score": 1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-06",
+    "region": "IJ",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-06",
+    "region": "Amstel",
+    "score": 0.1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-07",
+    "region": "Noordzeekanaal",
+    "score": 12.1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-07",
+    "region": "IJ",
+    "score": 9.7,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-07",
+    "region": "Amstel",
+    "score": 7.1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-08",
+    "region": "Noordzeekanaal",
+    "score": 6.7,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-08",
+    "region": "IJ",
+    "score": 6.6,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-08",
+    "region": "Amstel",
+    "score": 8.7,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-09",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-09",
+    "region": "IJ",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-09",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-10",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-10",
+    "region": "IJ",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-10",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-11",
+    "region": "Noordzeekanaal",
+    "score": 12.6,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-11",
+    "region": "IJ",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-11",
+    "region": "Amstel",
+    "score": 1.4,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-12",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-12",
+    "region": "IJ",
+    "score": 0.9,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-12",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-13",
+    "region": "Noordzeekanaal",
+    "score": 50.2,
+    "band": "elevated"
+  },
+  {
+    "date": "2026-04-13",
+    "region": "IJ",
+    "score": 55.1,
+    "band": "elevated"
+  },
+  {
+    "date": "2026-04-13",
+    "region": "Amstel",
+    "score": 60.3,
+    "band": "elevated"
+  },
+  {
+    "date": "2026-04-14",
+    "region": "Noordzeekanaal",
+    "score": 11.2,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-14",
+    "region": "IJ",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-14",
+    "region": "Amstel",
+    "score": 1.1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-15",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-15",
+    "region": "IJ",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-15",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-16",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-16",
+    "region": "IJ",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-16",
+    "region": "Amstel",
+    "score": 5.7,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-17",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-17",
+    "region": "IJ",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-17",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-18",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-18",
+    "region": "IJ",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-18",
+    "region": "Amstel",
+    "score": 14.4,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-19",
+    "region": "Noordzeekanaal",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-19",
+    "region": "IJ",
+    "score": 7.7,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-19",
+    "region": "Amstel",
+    "score": 0,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-20",
+    "region": "Noordzeekanaal",
+    "score": 10.1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-20",
+    "region": "IJ",
+    "score": 20.7,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-20",
+    "region": "Amstel",
+    "score": 15.8,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-21",
+    "region": "Noordzeekanaal",
+    "score": 53.1,
+    "band": "elevated"
+  },
+  {
+    "date": "2026-04-21",
+    "region": "IJ",
+    "score": 44.9,
+    "band": "elevated"
+  },
+  {
+    "date": "2026-04-21",
+    "region": "Amstel",
+    "score": 42.3,
+    "band": "elevated"
+  },
+  {
+    "date": "2026-04-22",
+    "region": "Noordzeekanaal",
+    "score": 24.8,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-22",
+    "region": "IJ",
+    "score": 26.9,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-22",
+    "region": "Amstel",
+    "score": 11.8,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-23",
+    "region": "Noordzeekanaal",
+    "score": 24.9,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-23",
+    "region": "IJ",
+    "score": 18.7,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-23",
+    "region": "Amstel",
+    "score": 4.3,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-24",
+    "region": "Noordzeekanaal",
+    "score": 25.8,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-24",
+    "region": "IJ",
+    "score": 25.1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-24",
+    "region": "Amstel",
+    "score": 3.1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-25",
+    "region": "Noordzeekanaal",
+    "score": 30.1,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-25",
+    "region": "IJ",
+    "score": 9.6,
+    "band": "normal"
+  },
+  {
+    "date": "2026-04-25",
+    "region": "Amstel",
+    "score": 0.1,
+    "band": "normal"
+  }
+]

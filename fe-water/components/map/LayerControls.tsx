@@ -1,0 +1,151 @@
+"use client";
+
+export type LayerToggles = {
+  sensors: boolean;
+  hotspots: boolean;
+  facilities: boolean;
+  flow: boolean;
+};
+
+export const DEFAULT_LAYERS: LayerToggles = {
+  sensors: true,
+  hotspots: true,
+  facilities: true,
+  flow: true,
+};
+
+type Props = {
+  toggles: LayerToggles;
+  onChange: (next: LayerToggles) => void;
+};
+
+export function LayerControls({ toggles, onChange }: Props) {
+  const set = (key: keyof LayerToggles) => (value: boolean) =>
+    onChange({ ...toggles, [key]: value });
+
+  return (
+    <section
+      aria-label="Map layers"
+      className="pointer-events-auto w-[240px] rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface)]/95 p-4 text-sm shadow-2xl backdrop-blur-md"
+    >
+      <header className="mb-3 flex items-baseline justify-between">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)]">
+          Map Layers
+        </h2>
+      </header>
+
+      <div className="space-y-2.5">
+        <Group label="Water Sensors">
+          <Toggle
+            label="Temperature sensors"
+            description="Live °C readings + anomaly"
+            checked={toggles.sensors}
+            onChange={set("sensors")}
+            swatch="#34d399"
+          />
+          <div className="ml-2 mt-1 space-y-0.5 text-[11px] text-[var(--color-text-muted)]">
+            <LegendDot color="#60a5fa" label="Normal (baseline)" />
+            <LegendDot color="#34d399" label="Slightly warm (+0.5°C)" />
+            <LegendDot color="#f59e0b" label="Elevated (+2°C)" />
+            <LegendDot color="#ef4444" label="Critical hotspot (+4°C)" />
+          </div>
+        </Group>
+
+        <Group label="Overlays">
+          <Toggle
+            label="Hotspot zones"
+            description="Detected anomaly radii"
+            checked={toggles.hotspots}
+            onChange={set("hotspots")}
+            swatch="#ef4444"
+          />
+          <Toggle
+            label="Facilities"
+            description="Data centers & factories"
+            checked={toggles.facilities}
+            onChange={set("facilities")}
+            swatch="#3b82f6"
+          />
+          <Toggle
+            label="Flow arrows"
+            description="Probable source bearing"
+            checked={toggles.flow}
+            onChange={set("flow")}
+            swatch="#f59e0b"
+          />
+        </Group>
+      </div>
+    </section>
+  );
+}
+
+function Group({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+        {label}
+      </div>
+      <div className="space-y-1">{children}</div>
+    </div>
+  );
+}
+
+function LegendDot({ color, label }: { color: string; label: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span
+        className="inline-block h-2 w-2 flex-none rounded-full"
+        style={{ background: color }}
+      />
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function Toggle({
+  label,
+  description,
+  checked,
+  onChange,
+  swatch,
+}: {
+  label: string;
+  description: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  swatch: string;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-[var(--color-surface-elevated)]">
+      <span className="relative inline-flex h-4 w-7 flex-none items-center">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="peer sr-only"
+        />
+        <span
+          aria-hidden
+          className="block h-4 w-7 rounded-full bg-[var(--color-border-strong)] transition-colors peer-checked:bg-[var(--color-accent)]"
+        />
+        <span
+          aria-hidden
+          className="absolute left-0.5 h-3 w-3 rounded-full bg-white shadow transition-transform peer-checked:translate-x-3"
+        />
+      </span>
+      <span className="flex-1">
+        <span className="flex items-center gap-2">
+          <span
+            aria-hidden
+            className="inline-block h-2 w-2 rounded-full"
+            style={{ background: swatch }}
+          />
+          <span className="text-[var(--color-text-primary)]">{label}</span>
+        </span>
+        <span className="block text-[11px] text-[var(--color-text-muted)]">
+          {description}
+        </span>
+      </span>
+    </label>
+  );
+}
