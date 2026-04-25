@@ -115,7 +115,7 @@ body {
   0%   { transform: translateX(40vw) translateY(-200px); }
   25%  { transform: translateX(55vw)   translateY(-50px); }
   50%  { transform: translateX(65vw)   translateY(0px); }
-  75%  { transform: translateX(75vw)   translateY(18px); }
+  75%  { transform: translateX(105vw)   translateY(18px); }
   100% { transform: translateX(calc(100vw + 160px)) translateY(0px); }
 }
 
