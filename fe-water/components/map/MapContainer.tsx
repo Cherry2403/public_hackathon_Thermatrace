@@ -28,7 +28,7 @@ const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 export function MapContainer() {
-  const { facilities, hotspots, sensors, satelliteZones, rwsSensors, backendDCs, backendSensors, loading, error } = useMapData();
+  const { facilities, hotspots, sensors, satelliteZones, rwsSensors, backendSensors, loading, error } = useMapData();
   const [toggles, setToggles] = useState<LayerToggles>(DEFAULT_LAYERS);
   const [selected, setSelected] = useState<Facility | null>(null);
 
@@ -83,17 +83,7 @@ export function MapContainer() {
           </CircleMarker>
         ))}
 
-        {toggles.facilities && backendDCs.map((dc) => (
-          <CircleMarker key={dc.id} center={[dc.lat, dc.lng]} radius={6}
-            pathOptions={{ color: "#a78bfa", weight: 1.5, fillColor: "#a78bfa", fillOpacity: 0.7 }}>
-            <Tooltip direction="top" offset={[0, -8]} opacity={0.95}>
-              <div className="text-xs"><div className="font-semibold">{dc.name}</div>
-              {dc.address && <div className="opacity-60">{dc.address}</div>}</div>
-            </Tooltip>
-          </CircleMarker>
-        ))}
-
-        {toggles.rwsSensors && rwsSensors.length > 0 && (
+{toggles.rwsSensors && rwsSensors.length > 0 && (
           <RwsSensorLayer sensors={rwsSensors} />
         )}
 

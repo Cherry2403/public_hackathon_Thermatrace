@@ -215,11 +215,6 @@ async function fetchLayer<P>(path: string): Promise<LayerFeature<P>[]> {
   return geojson.features;
 }
 
-/** All Dutch datacenters from the BE registry — no thermal data yet. */
-export async function getBackendDatacenters() {
-  return fetchLayer<{ id: string; name: string; address?: string; country?: string }>("/v1/layers/datacenters");
-}
-
 /** All WKP water sensors from the BE — no latest-value attached at this endpoint. */
 export async function getBackendSensors() {
   return fetchLayer<{ id: string; name: string; organization?: string; country?: string }>("/v1/layers/sensors");
