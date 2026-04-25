@@ -39,10 +39,14 @@
     }
     .legend-labels { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.8; }
 
-    #export-btn {
+    #toolbar {
       position: absolute;
       top: 10px;
       left: 10px;
+      display: flex;
+      gap: 8px;
+    }
+    #toolbar button {
       background: rgba(20, 20, 30, 0.85);
       color: #eee;
       border: none;
@@ -52,12 +56,16 @@
       cursor: pointer;
       box-shadow: 0 1px 6px rgba(0,0,0,.5);
     }
-    #export-btn:hover { background: rgba(40, 40, 60, 0.95); }
+    #toolbar button:hover { background: rgba(40, 40, 60, 0.95); }
+    #dc-toggle-btn.active { background: rgba(0, 140, 255, 0.75); }
   </style>
 </head>
 <body>
   <div id="map"></div>
-  <button id="export-btn">Export image</button>
+  <div id="toolbar">
+    <button id="export-btn">Export image</button>
+    <button id="dc-toggle-btn" class="active">Datacenters: on</button>
+  </div>
   <div id="legend">
     <h4>Sea Surface Temp.</h4>
     <div class="legend-bar"></div>
@@ -126,6 +134,8 @@
 
 
 
+      const dcMarkers = [];
+
       fetch('http://localhost:5000/datacenters.json')
         .then(r => r.json())
         .then(datacenters => {
@@ -136,15 +146,22 @@
               border:2px solid #fff;border-radius:50%;
               box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer;
             `;
-            new maplibregl.Marker({ element: el })
+            const marker = new maplibregl.Marker({ element: el })
               .setLngLat([dc.longitude, dc.latitude])
               .setPopup(new maplibregl.Popup({ offset: 12 }).setHTML(
                 `<strong>${dc.datacenter_name}</strong><br>${dc.city}`
               ))
               .addTo(map);
+            dcMarkers.push(marker);
           });
         })
         .catch(err => console.error('Failed to load datacenters:', err));
+
+      document.getElementById('dc-toggle-btn').addEventListener('click', function () {
+        const visible = this.classList.toggle('active');
+        this.textContent = `Datacenters: ${visible ? 'on' : 'off'}`;
+        dcMarkers.forEach(m => m.getElement().style.display = visible ? '' : 'none');
+      });
     });
 
     document.getElementById('export-btn').addEventListener('click', () => {
