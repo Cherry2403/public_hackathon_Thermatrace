@@ -18,11 +18,23 @@ export type Facility = {
   type: FacilityType;
   operator?: string;
   coords: LatLng;
-  currentTemp: number;
-  predictedTemp: number;
+  /**
+   * 7-day satellite-derived average outlet temperature near this facility's coords (°C).
+   * BE: spatial join of facility coords with nearby SatelliteZone.outletTempC values.
+   * There are NO per-facility sensors — this comes entirely from Landsat overpass data.
+   */
+  avgOutletTempC: number;
+  /**
+   * 7-day satellite-derived average background (reference) temperature (°C).
+   * Corresponds to SatelliteZone.backgroundTempC for the nearest zone.
+   */
+  avgBaselineTempC: number;
+  /** avgOutletTempC − avgBaselineTempC */
   delta: number;
+  /** Derived from delta: normal / warning / critical */
   status: Status;
-  lastUpdated: string;
+  /** ISO date of the most recent Landsat overpass covering this facility's location */
+  lastSatellitePass: string;
   description?: string;
   news?: NewsItem[];
 };

@@ -81,18 +81,21 @@ export function FacilityPanel({ facility, hotspots, onClose, inline = false }: P
           )}
 
           <dl className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-base)]/60 p-3 text-center">
-            <Stat label="Current" value={`${facility.currentTemp.toFixed(1)}°C`} />
-            <Stat label="Predicted" value={`${facility.predictedTemp.toFixed(1)}°C`} />
+            <Stat label="Avg outlet" value={`${facility.avgOutletTempC.toFixed(1)}°C`} />
+            <Stat label="Avg baseline" value={`${facility.avgBaselineTempC.toFixed(1)}°C`} />
             <Stat
-              label="Δ"
+              label="Avg Δ"
               value={`${facility.delta >= 0 ? "+" : ""}${facility.delta.toFixed(1)}°C`}
               accent
             />
           </dl>
+          <div className="mt-1 text-center text-[10px] text-[var(--color-text-muted)]">
+            7-day satellite average · Landsat overpass
+          </div>
 
-          <div className="mt-4 text-[11px] text-[var(--color-text-muted)]">
-            Last reading {formatRelative(facility.lastUpdated)} ·{" "}
-            {new Date(facility.lastUpdated).toUTCString()}
+          <div className="mt-3 text-[11px] text-[var(--color-text-muted)]">
+            Last satellite pass {formatRelative(facility.lastSatellitePass)} ·{" "}
+            {new Date(facility.lastSatellitePass).toUTCString()}
           </div>
 
           {linkedHotspots.length > 0 && (

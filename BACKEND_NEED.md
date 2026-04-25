@@ -63,11 +63,15 @@ Returns the full list of monitored industrial facilities.
     "type": "datacenter",             // "datacenter" | "factory" | "suspect"
     "operator": "Equinix",            // optional
     "coords": { "lat": 52.378, "lng": 4.898 },
-    "currentTemp": 18.7,              // °C — latest measured outlet temp
-    "predictedTemp": 16.2,            // °C — baseline / predicted
-    "delta": 2.5,                     // currentTemp − predictedTemp
-    "status": "warning",              // derived from delta; BE may compute or FE derives
-    "lastUpdated": "2024-01-15T10:30:00Z", // ISO 8601
+    // ── Satellite-derived thermal fields (NO per-facility sensors exist) ──
+    // BE: spatial join of facility.coords with nearby SatelliteZone records;
+    //     average outletTempC / backgroundTempC over the most recent 7 days of overpasses.
+    "avgOutletTempC": 24.6,           // °C — 7-day avg satellite outlet temp near facility coords
+    "avgBaselineTempC": 18.9,         // °C — 7-day avg satellite background (reference) temp
+    "delta": 5.7,                     // avgOutletTempC − avgBaselineTempC
+    "status": "critical",             // derived from delta: normal/<2 | warning/≥2 | critical/≥5
+    "lastSatellitePass": "2026-04-25T10:42:00Z", // ISO 8601 — date of most recent Landsat overpass
+    // ─────────────────────────────────────────────────────────────────────
     "description": "Primary colocation facility …", // optional
     "news": [                         // optional — recent press about thermal discharge
       {
@@ -81,7 +85,9 @@ Returns the full list of monitored industrial facilities.
 ]
 ```
 
-**BE source:** known facility registry + latest Landsat overpass zone data joined by facility ID.
+> **Important:** there are no physical sensors at individual facilities. `avgOutletTempC` and `avgBaselineTempC` are computed by the BE by finding all `SatelliteZone` records within ~500 m of the facility's coordinates and averaging their `outletTempC` / `backgroundTempC` values over the last 7 days of Landsat overpasses. `lastSatellitePass` is the timestamp of the most recent such overpass.
+
+**BE source:** known facility registry + spatial join against `get_observation_dataframe()` output (grouped by date + nearest zone).
 
 ---
 
