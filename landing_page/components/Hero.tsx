@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import Badge from "./ui/Badge";
 
 /* Ticker items */
@@ -30,7 +31,24 @@ export default function Hero() {
         }}
       />
 
-      <div className="flex flex-1 items-center max-w-7xl mx-auto w-full px-5 pt-20 pb-10 gap-12 lg:gap-20">
+      {/* Satellite pass */}
+      <div
+        className="pointer-events-none absolute top-24 left-0 w-32 z-10"
+        style={{ animation: "satellite-pass 35s linear infinite" }}
+      >
+        <div style={{ animation: "satellite-spin 35s linear infinite" }}>
+          <Image
+            src="/sat2.png"
+            alt="Satellite"
+            width={128}
+            height={128}
+            className="object-contain invert opacity-70"
+            priority
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-1 items-center max-w-7xl mx-auto w-full px-5 pt-6 pb-10 gap-12 lg:gap-20">
         {/* ── LEFT COLUMN ── */}
         <div className="flex-1 min-w-0">
           <motion.div
