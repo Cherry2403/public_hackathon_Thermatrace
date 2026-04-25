@@ -1,0 +1,128 @@
+[
+  {
+    "id": "sen-001",
+    "coords": { "lat": 52.3712, "lng": 4.9380 },
+    "name": "IJ River East Buoy",
+    "waterBody": "IJ river — eastern basin",
+    "tempC": 23.8,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-002",
+    "coords": { "lat": 52.3695, "lng": 4.9220 },
+    "name": "IJ River Central Buoy",
+    "waterBody": "IJ river — central",
+    "tempC": 20.1,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-003",
+    "coords": { "lat": 52.3740, "lng": 4.9550 },
+    "name": "IJ River West Buoy",
+    "waterBody": "IJ river — western mouth",
+    "tempC": 18.3,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-004",
+    "coords": { "lat": 52.4680, "lng": 4.6350 },
+    "name": "Noordzeekanaal IJmuiden",
+    "waterBody": "Noordzeekanaal — IJmuiden mouth",
+    "tempC": 25.2,
+    "baseline": 17.0,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-005",
+    "coords": { "lat": 52.4620, "lng": 4.6800 },
+    "name": "Noordzeekanaal Mid",
+    "waterBody": "Noordzeekanaal",
+    "tempC": 21.7,
+    "baseline": 17.0,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-006",
+    "coords": { "lat": 52.4580, "lng": 4.7200 },
+    "name": "Noordzeekanaal East",
+    "waterBody": "Noordzeekanaal",
+    "tempC": 19.5,
+    "baseline": 17.0,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-007",
+    "coords": { "lat": 52.4220, "lng": 4.8180 },
+    "name": "Westhaven Sensor",
+    "waterBody": "Noordzeekanaal — Westhaven",
+    "tempC": 22.4,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-008",
+    "coords": { "lat": 52.4260, "lng": 4.8340 },
+    "name": "Westhaven North",
+    "waterBody": "Noordzeekanaal — Westhaven",
+    "tempC": 18.9,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-009",
+    "coords": { "lat": 52.3310, "lng": 4.9260 },
+    "name": "Amstel South Sensor",
+    "waterBody": "Amstel river — southern stretch",
+    "tempC": 21.0,
+    "baseline": 17.5,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-010",
+    "coords": { "lat": 52.3390, "lng": 4.9180 },
+    "name": "Amstel Mid Sensor",
+    "waterBody": "Amstel river",
+    "tempC": 19.2,
+    "baseline": 17.5,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-011",
+    "coords": { "lat": 52.3600, "lng": 4.9050 },
+    "name": "Amstel North Sensor",
+    "waterBody": "Amstel river — city stretch",
+    "tempC": 17.8,
+    "baseline": 17.5,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-012",
+    "coords": { "lat": 52.3850, "lng": 4.8680 },
+    "name": "Westerdok Canal",
+    "waterBody": "Westerdok",
+    "tempC": 17.3,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-013",
+    "coords": { "lat": 52.3660, "lng": 4.8990 },
+    "name": "Prinsengracht Monitor",
+    "waterBody": "Prinsengracht",
+    "tempC": 17.6,
+    "baseline": 17.3,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-014",
+    "coords": { "lat": 52.4450, "lng": 4.7650 },
+    "name": "Houtrakpolder Sensor",
+    "waterBody": "Houtrakpolder canal",
+    "tempC": 18.1,
+    "baseline": 17.1,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  }
+]
