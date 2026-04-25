@@ -26,9 +26,8 @@ public/data/
 ├── facilities.json           # data centers / factories with metadata
 ├── sensors.json              # water temperature sensor readings with coords + baseline
 ├── satellite-zones.json      # Landsat per-point outlet/background zone analysis
-├── temperature-series.json   # time-series: predicted vs actual per region
-├── alerts.json               # alert history log (mix of ongoing + resolved)
-└── anomaly-scores.json       # daily anomaly index per region
+├── temperature-series.json   # time-series: predicted vs actual per facility (observed flag for Landsat scatter)
+└── alerts.json               # alert history log (mix of ongoing + resolved)
 ```
 
 ---
@@ -86,8 +85,7 @@ fe-water/
 │   ├── dashboard/
 │   │   ├── useDashboardData.ts   # fetches data; fires toasts + sets alert badge count
 │   │   ├── KPIBar.tsx            # 4 stat cards (hotspots / facilities / worst Δ / last pass)
-│   │   ├── TempComparisonChart.tsx # dual line: predicted vs actual; range + region filter
-│   │   ├── AnomalyScoreChart.tsx # area chart; normal/elevated/critical bands
+│   │   ├── TempComparisonChart.tsx # dual line (predicted vs actual); 25°C red reference line; facility + range filter
 │   │   ├── FacilityTable.tsx     # sortable table + sparkline; row click → FacilityPanel
 │   │   ├── TopOffendersChart.tsx # horizontal bar chart by Δ
 │   │   ├── AlertFeed.tsx         # chronological alert log with severity filter
@@ -146,14 +144,13 @@ type SatelliteZone = {
   riskLevel: RiskLevel; satellite?: string; observedAt: string
 }
 
-type TempReading = { timestamp: string; region: string; predicted: number; actual: number; delta: number }
+type TempReading = { timestamp: string; facilityId: string; facilityName: string; predicted: number; actual: number }
 
 type Alert = {
   id: string; timestamp: string; facilityId: string; facilityName: string
   delta: number; status: 'ongoing' | 'resolved'; severity: Severity; message?: string
 }
 
-type AnomalyScore = { date: string; region: string; score: number; band: 'normal' | 'elevated' | 'critical' }
 ```
 
 ---
@@ -199,9 +196,10 @@ GEE raster tile URLs (from derk/index.html) are hardcoded in `SatelliteTileLayer
 - [x] Panel z-index + rendering order fixed (zones → sensors → hotspots → flow → facilities)
 
 ### Phase 3 — Dashboard Page ✅
-- [x] KPIBar (4 cards), TempComparisonChart, AnomalyScoreChart
+- [x] KPIBar (4 cards), TempComparisonChart (Landsat scatter + 25°C/30°C reference lines, facility filter), TopOffendersChart
 - [x] FacilityTable (sortable + sparkline + FacilityPanel modal)
-- [x] TopOffendersChart, AlertFeed (severity filter), CorrelationPanel
+- [x] AlertFeed (severity filter), CorrelationPanel
+- [x] Dashboard layout: TempComparison + TopOffenders (row 1), Correlation + AlertFeed (row 2)
 - [x] StatusBadge + Sparkline shared components
 
 ### Phase 4 — Alert System ✅
@@ -227,8 +225,7 @@ GEE raster tile URLs (from derk/index.html) are hardcoded in `SatelliteTileLayer
 - [ ] If BE requires auth token: add `Authorization: Bearer <token>` header injection in `request()` in `lib/api.ts`
 - [ ] Replace hardcoded GEE tile URLs in `SatelliteTileLayer.tsx` `SATELLITE_TILE_URLS` with fresh BE-generated URLs (or wire `getTileUrls()` if BE exposes `/api/tile-urls`)
 - [ ] Confirm `/api/satellite-zones` returns `SatelliteZone[]` with all fields from `BACKEND_NEED.md` §4
-- [ ] Confirm `/api/temperature-series` returns one row per (timestamp × region); regions must be exact strings `"Noordzeekanaal"`, `"IJ"`, `"Amstel"`
-- [ ] Confirm `/api/anomaly-scores` returns one row per (date × region) with `band` field (`normal` / `elevated` / `critical`)
+- [ ] Confirm `/api/temperature-series` returns one row per (timestamp × facilityId) with `observed` boolean; `facilityId` must match IDs from `/api/facilities`
 - [ ] Confirm `/api/alerts` is sorted newest-first and `status` transitions correctly to `"resolved"`
 - [ ] Remove `public/data/*.json` mock files (or keep as fallback with a `USE_MOCK_DATA` flag)
 - [ ] Smoke-test map page: all layers load; zone circles render with correct risk colours

@@ -15,11 +15,12 @@
 //   .delta_temp_c                                .delta
 //   .date                                        .timestamp
 //
-// build_daily_interpolation() → CSV          → getTemperatureSeries() (daily)
-//   .outlet_pred_c                               .actual
+// build_daily_interpolation() → CSV          → getTemperatureSeries() (daily, observed=false)
+//   .outlet_pred_c                               .actual (null for non-overpass days)
 //   .background_pred_c                           .predicted
 //   .delta_pred_c                                .delta
-//   .risk_level  HIGH/MEDIUM/LOW                 → AnomalyScore.band  critical/elevated/normal
+//   .facility_id                                 .facilityId
+//   .observed                                    true = Landsat overpass; false = interpolated only
 //
 // Landsat overpass + zone geometry           → getSatelliteZones() → SatelliteZone[]
 //   outlet_buffer (300m radius)                  .outletRadiusM
@@ -53,7 +54,6 @@
 import type {
   Alert,
   AlertFilters,
-  AnomalyScore,
   Facility,
   FacilityFilters,
   Hotspot,
@@ -75,7 +75,6 @@ const ENDPOINTS = {
   satelliteZones: "/satellite-zones.json",
   temperatureSeries: "/temperature-series.json",
   alerts: "/alerts.json",
-  anomalyScores: "/anomaly-scores.json",
 } as const;
 
 const inflight = new Map<string, Promise<unknown>>();
@@ -159,7 +158,7 @@ export async function getTemperatureSeries(
   const all = await request<TempReading[]>(ENDPOINTS.temperatureSeries);
   const start = rangeStart(query?.range);
   return all.filter((r) => {
-    if (query?.region && r.region !== query.region) return false;
+    if (query?.facilityId && r.facilityId !== query.facilityId) return false;
     if (start && new Date(r.timestamp).getTime() < start) return false;
     return true;
   });
@@ -172,7 +171,3 @@ export async function getAlerts(filters?: AlertFilters): Promise<Alert[]> {
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 }
 
-export async function getAnomalyScores(region?: string): Promise<AnomalyScore[]> {
-  const all = await request<AnomalyScore[]>(ENDPOINTS.anomalyScores);
-  return region ? all.filter((s) => s.region === region) : all;
-}

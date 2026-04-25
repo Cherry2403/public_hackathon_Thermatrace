@@ -1,8 +1,5 @@
 // chartConfig.ts — shared constants for all dashboard Recharts components.
 
-/** Region filter options shared across TempComparisonChart and AnomalyScoreChart. */
-export const CHART_REGIONS = ["All", "Noordzeekanaal", "IJ", "Amstel"] as const;
-
 /** Recharts Tooltip style — matches the dark design system. */
 export const TOOLTIP_STYLE = {
   contentStyle: {

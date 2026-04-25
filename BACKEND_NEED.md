@@ -195,7 +195,7 @@ Per-point Landsat thermal analysis zones — the core output of `analysis/app.py
 
 ### 5. `GET /api/temperature-series`
 
-Time-series of predicted vs actual temperatures per water-body region. Powers the TempComparisonChart on the dashboard.
+Time-series of predicted vs actual temperatures per facility. Powers the TempComparisonChart on the dashboard.
 
 **FE function:** `getTemperatureSeries(query?)`  
 **Query params (optional, FE filters client-side today):**
@@ -203,7 +203,7 @@ Time-series of predicted vs actual temperatures per water-body region. Powers th
 | Param | Values | Notes |
 |---|---|---|
 | `range` | `24h \| 7d \| 30d` | filter by time window |
-| `region` | `Noordzeekanaal \| IJ \| Amstel` | filter by water body |
+| `facilityId` | facility ID string | filter by facility |
 
 **Response — `TempReading[]`**
 
@@ -211,17 +211,17 @@ Time-series of predicted vs actual temperatures per water-body region. Powers th
 [
   {
     "timestamp": "2024-01-14T12:00:00Z",
-    "region": "Noordzeekanaal",
-    "predicted": 15.8,               // °C — baseline model or interpolated prediction
-    "actual": 17.4,                  // °C — measured / satellite-derived
-    "delta": 1.6                     // actual − predicted
+    "facilityId": "fac-equinix-am3",   // must match a Facility.id from /api/facilities
+    "facilityName": "Equinix AM3",     // display name
+    "predicted": 15.8,                 // °C — baseline / background temperature
+    "actual": 17.4                     // °C — measured outlet temperature
   }
 ]
 ```
 
-**Regions used in FE:** `"Noordzeekanaal"`, `"IJ"`, `"Amstel"` (exact string match).
+**Chart behaviour:** two lines (Predicted blue, Actual amber) with a red dashed reference line at **25°C**. Facility dropdown + time-range buttons (24h / 7d / 30d).
 
-**BE source:** `get_observation_dataframe()` → aggregate per date + water body. One row per (timestamp × region). Sort by timestamp ascending.
+**BE source:** `get_observation_dataframe()` / `build_daily_interpolation()`. One row per (timestamp × facility). Sort by timestamp ascending.
 
 ---
 
@@ -259,29 +259,9 @@ Historical and active thermal exceedance alerts.
 
 ---
 
-### 7. `GET /api/anomaly-scores`
+~~### 7. `GET /api/anomaly-scores`~~ **REMOVED**
 
-Daily anomaly index per water-body region. Powers the AnomalyScoreChart on the dashboard.
-
-**FE function:** `getAnomalyScores(region?)`  
-**Query params (optional):** `?region=IJ`
-
-**Response — `AnomalyScore[]`**
-
-```jsonc
-[
-  {
-    "date": "2024-01-14",            // YYYY-MM-DD
-    "region": "Noordzeekanaal",
-    "score": 72.5,                   // 0–100+ composite anomaly index
-    "band": "elevated"               // "normal" | "elevated" | "critical"
-  }
-]
-```
-
-**Band thresholds (suggested):** `normal` < 40, `elevated` 40–79, `critical` ≥ 80. Align with `risk_level` output from `build_daily_interpolation()`.
-
-**BE source:** `build_daily_interpolation()` → aggregate per date + water body. One row per (date × region).
+The Daily Anomaly Index chart has been removed from the dashboard. The `AnomalyScore` type and `/api/anomaly-scores` endpoint are no longer needed. The `TempComparisonChart` (§5) now covers anomaly detection visually via 25°C and 30°C reference lines and Landsat scatter dots.
 
 ---
 
@@ -324,7 +304,7 @@ Until then, swap the hardcoded strings in `SatelliteTileLayer.tsx` whenever tile
 | `/api/satellite-zones` | GET | `getSatelliteZones()` | `SatelliteZone[]` | TBD |
 | `/api/temperature-series` | GET | `getTemperatureSeries()` | `TempReading[]` | TBD |
 | `/api/alerts` | GET | `getAlerts()` | `Alert[]` | TBD |
-| `/api/anomaly-scores` | GET | `getAnomalyScores()` | `AnomalyScore[]` | TBD |
+| ~~`/api/anomaly-scores`~~ | — | removed | — | — |
 | `/api/tile-urls` *(future)* | GET | `getTileUrls()` | `{ landsat8: string, landsat9: string }` | TBD |
 
 If the BE adds token-based auth, add a single `Authorization: Bearer <token>` header injection point inside the `request()` function in `fe-water/lib/api.ts` — the FE is already structured for this.
