@@ -1,4 +1,3 @@
-import os
 import time
 from datetime import date, timedelta
 
@@ -35,11 +34,13 @@ def _get_tile_url_format() -> str:
             .mosaic()
         )
 
-        map_id = dataset.getMapId({
-            "bands": ["SR_B4", "SR_B3", "SR_B2"],
-            "min": 0.0,
-            "max": 0.3,
-        })
+        map_id = dataset.getMapId(
+            {
+                "bands": ["SR_B4", "SR_B3", "SR_B2"],
+                "min": 0.0,
+                "max": 0.3,
+            }
+        )
         _tile_url_format = map_id["tile_fetcher"].url_format
         _tile_url_expires = now + CACHE_TTL
 

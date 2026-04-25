@@ -24,7 +24,9 @@ datacenters_df = pd.read_csv(DATACENTERS_FILE)
 
 # Deduplicate sensors to unique locations
 unique_sensors = (
-    sensors_df[["MeetobjectLokaalID", "Omschrijving", "Latitude_WGS84", "Longitude_WGS84"]]
+    sensors_df[
+        ["MeetobjectLokaalID", "Omschrijving", "Latitude_WGS84", "Longitude_WGS84"]
+    ]
     .drop_duplicates(subset="MeetobjectLokaalID")
     .dropna(subset=["Latitude_WGS84", "Longitude_WGS84"])
     .reset_index(drop=True)
@@ -57,19 +59,29 @@ for _, dc in datacenters_df.iterrows():
 
 if results:
     output = pd.concat(results, ignore_index=True)
-    output = output[[
-        "datacenter_name", "datacenter_city", "datacenter_address",
-        "datacenter_lat", "datacenter_lon",
-        "MeetobjectLokaalID", "Omschrijving",
-        "Latitude_WGS84", "Longitude_WGS84", "distance_km"
-    ]]
+    output = output[
+        [
+            "datacenter_name",
+            "datacenter_city",
+            "datacenter_address",
+            "datacenter_lat",
+            "datacenter_lon",
+            "MeetobjectLokaalID",
+            "Omschrijving",
+            "Latitude_WGS84",
+            "Longitude_WGS84",
+            "distance_km",
+        ]
+    ]
     output.to_csv(OUTPUT_FILE, index=False)
 
-    print(f"\nResults:")
+    print("\nResults:")
     print(f"  {len(output)} sensor-datacenter links found")
-    print(f"  {output['datacenter_name'].nunique()} datacenters have at least one sensor within {RADIUS_KM}km")
+    print(
+        f"  {output['datacenter_name'].nunique()} datacenters have at least one sensor within {RADIUS_KM}km"
+    )
     print(f"  {output['MeetobjectLokaalID'].nunique()} unique sensors linked")
-    print(f"\nPer datacenter:")
+    print("\nPer datacenter:")
     summary = (
         output.groupby("datacenter_name")["MeetobjectLokaalID"]
         .count()

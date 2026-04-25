@@ -28,7 +28,9 @@ def layer_datacenters(db: duckdb.DuckDBPyConnection = Depends(get_db)):
 
 @router.get("/sensors")
 def layer_sensors(
-    linked: Optional[str] = Query(None, description="Datacenter UUID to find nearby sensors"),
+    linked: Optional[str] = Query(
+        None, description="Datacenter UUID to find nearby sensors"
+    ),
     r: float = Query(1000, ge=0, description="Radius in meters (used with linked)"),
     db: duckdb.DuckDBPyConnection = Depends(get_db),
 ):
@@ -38,7 +40,9 @@ def layer_sensors(
             raise HTTPException(status_code=404, detail="Datacenter not found")
 
         radius_km = r / 1000
-        rows = to_dicts(db, """
+        rows = to_dicts(
+            db,
+            """
             SELECT
                 s.*,
                 ROUND(haversine_km(dc.lat, dc.lon, s.lat, s.lon), 4) AS distance_km
@@ -46,7 +50,9 @@ def layer_sensors(
             CROSS JOIN (SELECT lat, lon FROM datacenters WHERE id = ?) dc
             WHERE haversine_km(dc.lat, dc.lon, s.lat, s.lon) <= ?
             ORDER BY distance_km
-        """, [linked, radius_km])
+        """,
+            [linked, radius_km],
+        )
         return to_geojson(rows)
 
     rows = to_dicts(db, "SELECT * FROM sensors ORDER BY name")

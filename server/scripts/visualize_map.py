@@ -14,7 +14,9 @@ links = pd.read_csv(LINKS_FILE)
 
 datacenters = datacenters[datacenters["datacenter_name"].isin(TEST_DCS)]
 links = links[links["datacenter_name"].isin(TEST_DCS)]
-sensors = links[["MeetobjectLokaalID", "Omschrijving", "Latitude_WGS84", "Longitude_WGS84"]].drop_duplicates()
+sensors = links[
+    ["MeetobjectLokaalID", "Omschrijving", "Latitude_WGS84", "Longitude_WGS84"]
+].drop_duplicates()
 
 # Centre on mean of the two datacenters
 centre_lat = datacenters["latitude"].mean()
