@@ -1,4 +1,4 @@
-# HeatWatch — Backend Requirements
+# HeatWatch — Backend Requirements & Checklist
 
 This document describes every REST endpoint the frontend expects from the backend. It is the single source of truth for the BE ↔ FE data contract.
 
@@ -18,13 +18,7 @@ Set this in `fe-water/.env.local`. If unset, the FE falls back to `public/data/*
 
 ## CORS
 
-The BE must respond with:
-
-```
-Access-Control-Allow-Origin: <FE origin>
-Access-Control-Allow-Methods: GET
-Access-Control-Allow-Headers: Content-Type, Authorization
-```
+> ✅ **DONE** — `server/src/server.py` already sets `allow_origins=["*"]`, `allow_methods=["GET"]`.
 
 ---
 
@@ -39,278 +33,246 @@ Source: `fe-water/lib/thresholds.ts`.
 
 ---
 
-## Endpoints
+## What's Already Built (server/src/)
 
-### 1. `GET /api/facilities`
-
-Returns the full list of monitored industrial facilities.
-
-**FE function:** `getFacilities(filters?)`  
-**Query params (optional, FE filters client-side today but BE may support):**
-
-| Param | Values | Notes |
+| Route | File | Notes |
 |---|---|---|
-| `status` | `normal \| warning \| critical` | |
-| `type` | `datacenter \| factory \| suspect` | |
+| `GET /v1/datacenter` | `server.py` | Lists all datacenters from DuckDB with pagination |
+| `GET /v1/sensor` | `server.py` | Lists sensors; supports `?linked=<dc-uuid>&r=<meters>` spatial filter |
+| `GET /v1/sensor/{id}` | `server.py` | Single sensor lookup |
+| `GET /v1/sensor/{id}/data` | `server.py` | Time-series measurements with `beg`/`end` unix timestamp filters |
+| `GET /v1/layers/datacenters` | `layer/builtin.py` | GeoJSON FeatureCollection of all datacenters |
+| `GET /v1/layers/sensors` | `layer/builtin.py` | GeoJSON FeatureCollection of sensors (+ spatial filter) |
+| `GET /v1/layers/rws/watertemperature` | `layer/rws_waterinfo.py` | Live RWS Waterinfo temperature readings, 5-min cache, reprojected to WGS84 |
+| `GET /v1/layers/copernicus/{z}/{x}/{y}` | `layer/copernicus.py` | Sentinel-3 SLSTR thermal tile proxy via OpenEO/Copernicus Dataspace |
 
-**Response — `Facility[]`**
+**DB schema** (DuckDB): `datacenters`, `sensors`, `measurements`, `measurement_types` tables + `haversine_km` macro.
 
+---
+
+## Endpoint Checklist for FE Integration
+
+### ✅ 1. CORS
+Already configured in `server.py`. No action needed.
+
+---
+
+### ❌ 2. `GET /api/facilities` — **MISSING**
+**FE function:** `getFacilities(filters?)`
+
+The FE needs a list of facilities with thermal delta data. The server has datacenters in DuckDB (`/v1/datacenter`) but they **lack thermal fields**.
+
+**What's needed:**
+- [ ] Add `avgRealTempC`, `avgPredictedTempC`, `delta`, `status`, `dataSource` fields per facility
+- [ ] Join datacenter rows with sensor measurements to compute 7-day average temperatures
+- [ ] Derive `status` from delta: `normal` (<2 °C) | `warning` (≥2 °C) | `critical` (≥5 °C)
+- [ ] Expose at `GET /api/facilities` (or alias `/v1/datacenter` → FE-compatible shape)
+
+**Partly available from:** `/v1/datacenter` (has `id`, `name`, `lat`, `lon`, `address`) + `/v1/sensor/{id}/data` (has temperature measurements). Missing: thermal computation and response reshaping.
+
+**Response shape:**
 ```jsonc
-[
-  {
-    "id": "dc-amsterdam-1",
-    "name": "AMS1 Data Center",
-    "type": "datacenter",             // "datacenter" | "factory" | "suspect"
-    "operator": "Equinix",            // optional
-    "coords": { "lat": 52.378, "lng": 4.898 },
-    // ── Thermal data (no per-facility sensors; comes from satellite, buoys, or other sources) ──
-    "avgRealTempC": 24.6,             // °C — 7-day average actual water temperature
-    "avgPredictedTempC": 18.9,        // °C — 7-day average predicted/baseline temperature
-    "delta": 5.7,                     // avgRealTempC − avgPredictedTempC
-    "status": "critical",             // derived from delta: normal/<2 | warning/≥2 | critical/≥5
-    "dataSource": "Landsat-8 · 2026-04-25T10:42Z", // where the data came from (can be any source)
-    // ─────────────────────────────────────────────────────────────────────
-    "description": "Primary colocation facility …", // optional
-    "news": [                         // optional — recent press about thermal discharge
-      {
-        "title": "AMS1 expands cooling capacity",
-        "url": "https://example.com/article",
-        "date": "2024-01-10",
-        "source": "DatacenterDynamics" // optional
-      }
-    ]
-  }
-]
-```
-
-> **Important:** `avgRealTempC` and `avgPredictedTempC` are 7-day averages from whatever data sources are available — satellite (Landsat), buoy sensors, or combinations. `dataSource` is a human-readable string describing the origin: e.g., `"Landsat-8 · 2026-04-25T10:42Z"` or `"Sensor buoy IJ-01 · 2026-04-25T10:30Z"` or `"Hybrid (Landsat + buoy) · 2026-04-25T10:30Z"`.
-
-**BE source:** known facility registry + spatial join against thermal data from any available source (satellite, sensors, or both).
-
----
-
-### 2. `GET /api/hotspots`
-
-Returns currently detected thermal anomaly hotspots.
-
-**FE function:** `getHotspots()`
-
-**Response — `Hotspot[]`**
-
-```jsonc
-[
-  {
-    "id": "hs-1",
-    "coords": { "lat": 52.374, "lng": 4.901 },
-    "delta": 3.1,                     // °C above local baseline
-    "radius": 300,                    // metres — matches outlet_buffer in analysis
-    "detectedAt": "2024-01-15T08:00:00Z",
-    "suspectedFacilityIds": ["dc-amsterdam-1"], // zero or more facility IDs
-    "confidence": 0.87,               // 0–1 float; HIGH risk → ≥0.9
-    "flowDirectionDeg": 225,          // optional — bearing of plume flow (0–360)
-    "waterBody": "Noordzeekanaal"     // optional
-  }
-]
-```
-
-**BE source:** `analysis/app.py` — rows where `anomaly_flag=True` from `get_observation_dataframe()`. Map `risk_level=HIGH` → `confidence ≥ 0.9`, `MEDIUM` → `0.6–0.89`, `LOW` → `< 0.6`.
-
----
-
-### 3. `GET /api/sensors`
-
-Returns point readings from in-situ water temperature sensors / buoys (future hardware feeds).
-
-**FE function:** `getSensors()`
-
-**Response — `SensorReading[]`**
-
-```jsonc
-[
-  {
-    "id": "sensor-ij-01",
-    "coords": { "lat": 52.375, "lng": 4.912 },
-    "name": "IJ Sensor 01",
-    "waterBody": "IJ",               // optional
-    "tempC": 17.4,                   // °C — latest measured water temperature
-    "baseline": 14.2,                // °C — seasonal / historical reference
-    "recordedAt": "2024-01-15T09:45:00Z"
-  }
-]
-```
-
-**Note:** These are real sensor buoys (future). Until hardware is deployed, mock data is used.
-
----
-
-### 4. `GET /api/satellite-zones`
-
-Per-point Landsat thermal analysis zones — the core output of `analysis/app.py`.
-
-**FE function:** `getSatelliteZones()`  
-**Query params (optional):** `?waterBody=IJ`
-
-**Response — `SatelliteZone[]`**
-
-```jsonc
-[
-  {
-    "id": "zone-ij-dc1",
-    "name": "IJ Zone — AMS1",
-    "coords": { "lat": 52.376, "lng": 4.899 },
-    "waterBody": "IJ",
-    "outletRadiusM": 300,            // outlet_buffer — always 300 in current analysis
-    "backgroundRadiusM": 500,        // analysis_buffer / background ring outer radius
-    "outletTempC": 19.1,             // outlet zone mean temp from latest Landsat overpass (null if no data)
-    "backgroundTempC": 15.8,         // background reference zone mean temp
-    "delta": 3.3,                    // outletTempC − backgroundTempC
-    "predictedOutletTempC": 17.5,    // daily interpolation — outlet_pred_c
-    "predictedBackgroundTempC": 15.2,
-    "predictedDelta": 2.3,           // delta_pred_c
-    "riskLevel": "MEDIUM",           // "HIGH" | "MEDIUM" | "LOW" — from BE thresholds
-    "satellite": "LANDSAT_8_C2",     // SPACECRAFT_ID from image metadata
-    "observedAt": "2024-01-14T10:22:00Z" // ISO — date of the Landsat overpass
-  }
-]
-```
-
-**BE field mapping from `analysis/app.py`:**
-
-| BE CSV column | FE field |
-|---|---|
-| `outlet_temp_c` | `outletTempC` |
-| `background_temp_c` | `backgroundTempC` |
-| `delta_temp_c` | `delta` |
-| `outlet_pred_c` | `predictedOutletTempC` |
-| `background_pred_c` | `predictedBackgroundTempC` |
-| `delta_pred_c` | `predictedDelta` |
-| `risk_level` (`HIGH`/`MEDIUM`/`LOW`) | `riskLevel` |
-| `SPACECRAFT_ID` | `satellite` |
-| outlet_buffer = 300 m | `outletRadiusM` |
-| analysis_buffer = 500 m | `backgroundRadiusM` |
-
-**BE source:** `get_observation_dataframe()` joined with `build_daily_interpolation()`, output serialised to JSON.
-
----
-
-### 5. `GET /api/temperature-series`
-
-Time-series of predicted vs actual temperatures per facility. Powers the TempComparisonChart on the dashboard.
-
-**FE function:** `getTemperatureSeries(query?)`  
-**Query params (optional, FE filters client-side today):**
-
-| Param | Values | Notes |
-|---|---|---|
-| `range` | `24h \| 7d \| 30d` | filter by time window |
-| `facilityId` | facility ID string | filter by facility |
-
-**Response — `TempReading[]`**
-
-```jsonc
-[
-  {
-    "timestamp": "2024-01-14T12:00:00Z",
-    "facilityId": "fac-equinix-am3",   // must match a Facility.id from /api/facilities
-    "facilityName": "Equinix AM3",     // display name
-    "predicted": 15.8,                 // °C — baseline / background temperature
-    "actual": 17.4                     // °C — measured outlet temperature
-  }
-]
-```
-
-**Chart behaviour:** two lines (Predicted blue, Actual amber) with a red dashed reference line at **25°C**. Facility dropdown + time-range buttons (24h / 7d / 30d).
-
-**BE source:** `get_observation_dataframe()` / `build_daily_interpolation()`. One row per (timestamp × facility). Sort by timestamp ascending.
-
----
-
-### 6. `GET /api/alerts`
-
-Historical and active thermal exceedance alerts.
-
-**FE function:** `getAlerts(filters?)`  
-**Query params (optional):**
-
-| Param | Values |
-|---|---|
-| `severity` | `warning \| critical` |
-| `facilityId` | facility ID string |
-| `status` | `ongoing \| resolved` |
-
-**Response — `Alert[]`** (sorted newest-first)
-
-```jsonc
-[
-  {
-    "id": "alert-001",
-    "timestamp": "2024-01-15T08:15:00Z",
-    "facilityId": "dc-amsterdam-1",
-    "facilityName": "AMS1 Data Center",
-    "delta": 5.2,                    // °C above threshold at time of alert
-    "status": "ongoing",             // "ongoing" | "resolved"
-    "severity": "critical",          // "warning" | "critical"
-    "message": "Thermal plume Δ 5.2 °C detected in IJ near AMS1." // optional
-  }
-]
-```
-
-**Logic:** An alert is `critical` if `delta ≥ 5`, `warning` if `delta ≥ 2`. `status` transitions to `"resolved"` when delta drops below the threshold for ≥ 1 overpass.
-
----
-
-~~### 7. `GET /api/anomaly-scores`~~ **REMOVED**
-
-The Daily Anomaly Index chart has been removed from the dashboard. The `AnomalyScore` type and `/api/anomaly-scores` endpoint are no longer needed. The `TempComparisonChart` (§5) now covers anomaly detection visually via 25°C and 30°C reference lines and Landsat scatter dots.
-
----
-
-## GEE Raster Tile URLs
-
-The FE currently uses hardcoded GEE tile URLs in `fe-water/components/map/SatelliteTileLayer.tsx`:
-
-```ts
-SATELLITE_TILE_URLS = {
-  landsat8: "https://earthengine.googleapis.com/v1/projects/stayhydrated-494408/maps/<map-id-l8>/tiles/{z}/{x}/{y}",
-  landsat9: "https://earthengine.googleapis.com/v1/projects/stayhydrated-494408/maps/<map-id-l9>/tiles/{z}/{x}/{y}",
+{
+  "id": "dc-amsterdam-1",
+  "name": "AMS1 Data Center",
+  "type": "datacenter",
+  "operator": "Equinix",            // optional
+  "coords": { "lat": 52.378, "lng": 4.898 },
+  "avgRealTempC": 24.6,
+  "avgPredictedTempC": 18.9,
+  "delta": 5.7,
+  "status": "critical",
+  "dataSource": "Sensor buoy IJ-01 · 2026-04-25T10:30Z",
+  "description": "...",             // optional
+  "news": []                        // optional
 }
 ```
 
-GEE tile URLs expire. When the BE generates fresh tiles:
+---
 
-1. Return updated URLs from a new endpoint, e.g.:
+### ⚠️ 3. `GET /api/sensors` — **PARTIALLY AVAILABLE**
+**FE function:** `getSensors()`
 
+**What exists:** `/v1/sensor` returns sensors with `id`, `name`, `lat`, `lon`, `organization`. Latest temperature value is in `/v1/sensor/{id}/data`.
+
+**What's missing:**
+- [ ] Add `tempC` (latest measured temperature) to each sensor row
+- [ ] Add `baseline` field (seasonal/historical reference temperature)
+- [ ] Add `waterBody` field (optional, e.g. `"IJ"`)
+- [ ] Add `recordedAt` ISO timestamp field
+- [ ] Expose at `GET /api/sensors` with FE-compatible shape (or reshape `/v1/sensor`)
+
+**Partly available from:** `/v1/sensor` + `/v1/sensor/{id}/data`. Just needs a JOIN and reshaping.
+
+**Response shape:**
 ```jsonc
-// GET /api/tile-urls
+{
+  "id": "sensor-ij-01",
+  "coords": { "lat": 52.375, "lng": 4.912 },
+  "name": "IJ Sensor 01",
+  "waterBody": "IJ",               // optional
+  "tempC": 17.4,
+  "baseline": 14.2,
+  "recordedAt": "2024-01-15T09:45:00Z"
+}
+```
+
+---
+
+### ❌ 4. `GET /api/hotspots` — **MISSING**
+**FE function:** `getHotspots()`
+
+**What's needed:**
+- [ ] Detect anomaly zones where `delta ≥ 2 °C` (warning) using sensor + datacenter spatial join
+- [ ] Map risk levels: `HIGH` → `confidence ≥ 0.9`, `MEDIUM` → `0.6–0.89`, `LOW` → `< 0.6`
+- [ ] Expose at `GET /api/hotspots`
+
+**Partly available from:** Sensor measurements in DuckDB can be spatially joined with datacenters to compute deltas. RWS live data (`/v1/layers/rws/watertemperature`) can supplement.
+
+**Response shape:**
+```jsonc
+{
+  "id": "hs-1",
+  "coords": { "lat": 52.374, "lng": 4.901 },
+  "delta": 3.1,
+  "radius": 300,
+  "detectedAt": "2024-01-15T08:00:00Z",
+  "suspectedFacilityIds": ["dc-amsterdam-1"],
+  "confidence": 0.87,
+  "flowDirectionDeg": 225,         // optional
+  "waterBody": "Noordzeekanaal"    // optional
+}
+```
+
+---
+
+### ❌ 5. `GET /api/satellite-zones` — **MISSING**
+**FE function:** `getSatelliteZones()`  
+**Query params:** `?waterBody=IJ`
+
+**What exists:** `/v1/layers/copernicus/{z}/{x}/{y}` serves Sentinel-3 SLSTR thermal map tiles (PNG). This is a tile layer, not analysis data.
+
+**What's missing:**
+- [ ] Per-zone thermal analysis output (outlet vs background temperature comparison)
+- [ ] This requires running the Landsat/satellite analysis pipeline (`analysis/app.py` if it exists) or computing from Copernicus data
+- [ ] Expose at `GET /api/satellite-zones`
+
+**Response shape:**
+```jsonc
+{
+  "id": "zone-ij-dc1",
+  "name": "IJ Zone — AMS1",
+  "coords": { "lat": 52.376, "lng": 4.899 },
+  "waterBody": "IJ",
+  "outletRadiusM": 300,
+  "backgroundRadiusM": 500,
+  "outletTempC": 19.1,
+  "backgroundTempC": 15.8,
+  "delta": 3.3,
+  "predictedOutletTempC": 17.5,
+  "predictedBackgroundTempC": 15.2,
+  "predictedDelta": 2.3,
+  "riskLevel": "MEDIUM",
+  "satellite": "LANDSAT_8_C2",
+  "observedAt": "2024-01-14T10:22:00Z"
+}
+```
+
+---
+
+### ⚠️ 6. `GET /api/temperature-series` — **PARTIALLY AVAILABLE**
+**FE function:** `getTemperatureSeries(query?)`  
+**Query params:** `?range=24h|7d|30d&facilityId=<id>`
+
+**What exists:** `/v1/sensor/{id}/data` returns time-stamped temperature measurements with `beg`/`end` unix timestamp filters.
+
+**What's missing:**
+- [ ] Aggregate sensor data per facility (link sensors → datacenters via haversine join)
+- [ ] Add `predicted` (baseline) values alongside `actual` measurements
+- [ ] Sort by timestamp ascending
+- [ ] Expose at `GET /api/temperature-series` with FE shape
+
+**Response shape:**
+```jsonc
+{
+  "timestamp": "2024-01-14T12:00:00Z",
+  "facilityId": "fac-equinix-am3",
+  "facilityName": "Equinix AM3",
+  "predicted": 15.8,
+  "actual": 17.4
+}
+```
+
+---
+
+### ❌ 7. `GET /api/alerts` — **MISSING**
+**FE function:** `getAlerts(filters?)`  
+**Query params:** `?severity=warning|critical&facilityId=<id>&status=ongoing|resolved`
+
+**What's needed:**
+- [ ] Evaluate delta thresholds per facility: `critical` if `delta ≥ 5`, `warning` if `delta ≥ 2`
+- [ ] Track alert `status`: `ongoing` (delta still above threshold) vs `resolved` (dropped below for ≥ 1 reading)
+- [ ] Return sorted newest-first
+
+**Partly available from:** Can be derived by scanning sensor measurements + datacenter spatial links already in DuckDB.
+
+**Response shape:**
+```jsonc
+{
+  "id": "alert-001",
+  "timestamp": "2024-01-15T08:15:00Z",
+  "facilityId": "dc-amsterdam-1",
+  "facilityName": "AMS1 Data Center",
+  "delta": 5.2,
+  "status": "ongoing",
+  "severity": "critical",
+  "message": "Thermal plume Δ 5.2 °C detected near AMS1."
+}
+```
+
+---
+
+### ⚠️ 8. `GET /api/tile-urls` — **FUTURE / OPTIONAL**
+Serves fresh GEE (Google Earth Engine) Landsat tile URLs so FE doesn't use hardcoded expiring ones.
+
+- [ ] Implement only if GEE tiles are being regenerated regularly
+- [ ] For now: manually update hardcoded URLs in `fe-water/components/map/SatelliteTileLayer.tsx`
+
+**Response shape:**
+```jsonc
 {
   "landsat8": "https://earthengine.googleapis.com/v1/projects/…/tiles/{z}/{x}/{y}",
   "landsat9": "https://earthengine.googleapis.com/v1/projects/…/tiles/{z}/{x}/{y}"
 }
 ```
 
-2. The FE will add a `getTileUrls()` call and pass the result to `SatelliteTileLayer` — no other changes needed.
+---
 
-Until then, swap the hardcoded strings in `SatelliteTileLayer.tsx` whenever tiles are regenerated.
+## Summary Checklist
+
+| Endpoint | Status | Notes |
+|---|---|---|
+| CORS | ✅ Done | `allow_origins=["*"]` in server.py |
+| `GET /api/facilities` | ❌ Missing | Datacenters exist in DB, need thermal fields added |
+| `GET /api/sensors` | ⚠️ Partial | Sensor list exists; need `tempC`, `baseline`, `recordedAt` joined in |
+| `GET /api/hotspots` | ❌ Missing | Need anomaly detection over sensor+DC spatial join |
+| `GET /api/satellite-zones` | ❌ Missing | Copernicus tiles exist but no per-zone analysis output |
+| `GET /api/temperature-series` | ⚠️ Partial | Raw measurements exist; need facility aggregation + predicted values |
+| `GET /api/alerts` | ❌ Missing | Need delta threshold evaluation + status tracking |
+| `GET /api/tile-urls` | ⚠️ Future | Optional; manual tile URL update works for now |
 
 ---
 
-## Summary Table
+## Integration Notes
 
-| Endpoint | Method | FE function | Response type | Auth required |
-|---|---|---|---|---|
-| `/api/facilities` | GET | `getFacilities()` | `Facility[]` | TBD |
-| `/api/hotspots` | GET | `getHotspots()` | `Hotspot[]` | TBD |
-| `/api/sensors` | GET | `getSensors()` | `SensorReading[]` | TBD |
-| `/api/satellite-zones` | GET | `getSatelliteZones()` | `SatelliteZone[]` | TBD |
-| `/api/temperature-series` | GET | `getTemperatureSeries()` | `TempReading[]` | TBD |
-| `/api/alerts` | GET | `getAlerts()` | `Alert[]` | TBD |
-| ~~`/api/anomaly-scores`~~ | — | removed | — | — |
-| `/api/tile-urls` *(future)* | GET | `getTileUrls()` | `{ landsat8: string, landsat9: string }` | TBD |
-
-If the BE adds token-based auth, add a single `Authorization: Bearer <token>` header injection point inside the `request()` function in `fe-water/lib/api.ts` — the FE is already structured for this.
+- FE base URL: set `NEXT_PUBLIC_API_URL` in `fe-water/.env.local`
+- FE also uses `NEXT_PUBLIC_BACKEND_URL` (defaults to `http://localhost:8000`) for the `/v1/layers/rws/watertemperature` live layer — **this is already wired up and working**
+- Auth: if token-based auth is added, inject `Authorization: Bearer <token>` inside `request()` in `fe-water/lib/api.ts` — already structured for this
 
 ---
 
-## Integration Checklist (FE side)
+## What the FE Currently Uses Live from the Backend
 
-See **Phase 6** in `fe-water/AGENTS.md` for the full FE integration checklist.
+- ✅ `GET /v1/layers/rws/watertemperature` → `getRwsSensors()` in `api.ts` — **live RWS sensor layer on the map works now**
+- ✅ `GET /v1/layers/copernicus/{z}/{x}/{y}` → Sentinel-3 thermal tile layer on the map
+- Everything else falls back to `public/data/*.json` mock files

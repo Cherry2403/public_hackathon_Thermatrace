@@ -1,3 +1,6 @@
+import csv
+import os
+from datetime import datetime, timezone
 from typing import Optional
 
 import duckdb
@@ -11,6 +14,21 @@ from layer import router as layer_router
 from dotenv import load_dotenv
 
 load_dotenv()
+
+ANALYSIS_DIR = os.path.join(os.path.dirname(__file__), "../../analysis")
+LANDSAT_OBS_CSV = os.path.join(ANALYSIS_DIR, "westeinderplassen_landsat_observations.csv")
+LANDSAT_INTERP_CSV = os.path.join(ANALYSIS_DIR, "westeinderplassen_daily_interpolation.csv")
+
+# Westeinderplassen — the one location the analysis covers
+_ANALYSIS_LAT = 52.2638
+_ANALYSIS_LON = 4.6897
+_ANALYSIS_FACILITY_ID = "westeinderplassen"
+_ANALYSIS_FACILITY_NAME = "Westeinderplassen"
+
+
+def _read_csv(path: str) -> list[dict]:
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
 
 app = FastAPI(title="Water Temperature Monitor API")
 app.add_middleware(

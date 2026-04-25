@@ -57,6 +57,7 @@ import type {
   Facility,
   FacilityFilters,
   Hotspot,
+  RwsSensor,
   SatelliteZone,
   SensorReading,
   TempReading,
@@ -67,6 +68,11 @@ const API_BASE =
   process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_URL.length > 0
     ? process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "")
     : "/data";
+
+const BACKEND_BASE =
+  process.env.NEXT_PUBLIC_BACKEND_URL && process.env.NEXT_PUBLIC_BACKEND_URL.length > 0
+    ? process.env.NEXT_PUBLIC_BACKEND_URL.replace(/\/$/, "")
+    : "http://localhost:8000";
 
 const ENDPOINTS = {
   facilities: "/facilities.json",
@@ -169,5 +175,73 @@ export async function getAlerts(filters?: AlertFilters): Promise<Alert[]> {
   return all
     .filter((a) => matchesAlert(a, filters))
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+}
+
+type RwsMeasurement = {
+  locationCode?: string;
+  latestValue?: number | null;
+  dateTime?: string | null;
+  unitCode?: string;
+};
+
+type RwsGeoJsonFeature = {
+  type: "Feature";
+  geometry: { type: "Point"; coordinates: [number, number] };
+  properties: {
+    name?: string;
+    locationCode?: string;
+    measurements?: RwsMeasurement[];
+    [key: string]: unknown;
+  };
+};
+
+// ---------------------------------------------------------------------------
+// Backend layer endpoints — GeoJSON → typed arrays
+// These call the already-live /v1/layers/* endpoints on the BE.
+// ---------------------------------------------------------------------------
+
+type LayerFeature<P> = {
+  type: "Feature";
+  geometry: { type: "Point"; coordinates: [number, number] };
+  properties: P;
+};
+
+type LayerCollection<P> = { type: "FeatureCollection"; features: LayerFeature<P>[] };
+
+async function fetchLayer<P>(path: string): Promise<LayerFeature<P>[]> {
+  const res = await fetch(`${BACKEND_BASE}${path}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Layer request failed (${res.status}) for ${path}`);
+  const geojson: LayerCollection<P> = await res.json();
+  return geojson.features;
+}
+
+/** All Dutch datacenters from the BE registry — no thermal data yet. */
+export async function getBackendDatacenters() {
+  return fetchLayer<{ id: string; name: string; address?: string; country?: string }>("/v1/layers/datacenters");
+}
+
+/** All WKP water sensors from the BE — no latest-value attached at this endpoint. */
+export async function getBackendSensors() {
+  return fetchLayer<{ id: string; name: string; organization?: string; country?: string }>("/v1/layers/sensors");
+}
+
+export async function getRwsSensors(): Promise<RwsSensor[]> {
+  const url = `${BACKEND_BASE}/v1/layers/rws/watertemperature`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`RWS layer request failed (${res.status})`);
+  const geojson = await res.json() as { features: RwsGeoJsonFeature[] };
+  return geojson.features.map((f, i) => {
+    const [lon, lat] = f.geometry.coordinates;
+    const p = f.properties;
+    const m = p.measurements?.[0];
+    return {
+      id: String(p.locationCode ?? i),
+      name: p.name ?? p.locationCode ?? `RWS-${i}`,
+      coords: { lat, lng: lon },
+      tempC: m?.latestValue ?? null,
+      unit: m?.unitCode === "oC" ? "°C" : (m?.unitCode ?? "°C"),
+      measuredAt: m?.dateTime ?? null,
+    };
+  });
 }
 

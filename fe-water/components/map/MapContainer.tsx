@@ -1,7 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { MapContainer as LeafletMap, TileLayer } from "react-leaflet";
+import { MapContainer as LeafletMap, TileLayer, CircleMarker, Tooltip } from "react-leaflet";
 import { useState, useCallback } from "react";
 import type { Facility } from "@/lib/types";
 import { useMapData } from "./useMapData";
@@ -11,6 +11,7 @@ import {
   type LayerToggles,
 } from "./LayerControls";
 import { SensorLayer } from "./SensorLayer";
+import { RwsSensorLayer } from "./RwsSensorLayer";
 import { SatelliteZoneLayer } from "./SatelliteZoneLayer";
 import { SatelliteTileLayer } from "./SatelliteTileLayer";
 import { FacilityMarkers } from "./FacilityMarkers";
@@ -27,7 +28,7 @@ const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 export function MapContainer() {
-  const { facilities, hotspots, sensors, satelliteZones, loading, error } = useMapData();
+  const { facilities, hotspots, sensors, satelliteZones, rwsSensors, backendDCs, backendSensors, loading, error } = useMapData();
   const [toggles, setToggles] = useState<LayerToggles>(DEFAULT_LAYERS);
   const [selected, setSelected] = useState<Facility | null>(null);
 
@@ -69,6 +70,31 @@ export function MapContainer() {
 
         {toggles.sensors && sensors.length > 0 && (
           <SensorLayer sensors={sensors} />
+        )}
+
+        {toggles.wkpSensors && backendSensors.map((s) => (
+          <CircleMarker key={s.id} center={[s.lat, s.lng]} radius={4}
+            pathOptions={{ color: "#64748b", weight: 1, fillColor: "#64748b", fillOpacity: 0.5 }}>
+            <Tooltip direction="top" offset={[0, -6]} opacity={0.95}>
+              <div className="text-xs"><div className="font-semibold">{s.name}</div>
+              {s.organization && <div className="opacity-60">{s.organization}</div>}
+              <div className="opacity-40 text-[10px]">Historical — no live feed</div></div>
+            </Tooltip>
+          </CircleMarker>
+        ))}
+
+        {toggles.facilities && backendDCs.map((dc) => (
+          <CircleMarker key={dc.id} center={[dc.lat, dc.lng]} radius={6}
+            pathOptions={{ color: "#a78bfa", weight: 1.5, fillColor: "#a78bfa", fillOpacity: 0.7 }}>
+            <Tooltip direction="top" offset={[0, -8]} opacity={0.95}>
+              <div className="text-xs"><div className="font-semibold">{dc.name}</div>
+              {dc.address && <div className="opacity-60">{dc.address}</div>}</div>
+            </Tooltip>
+          </CircleMarker>
+        ))}
+
+        {toggles.rwsSensors && rwsSensors.length > 0 && (
+          <RwsSensorLayer sensors={rwsSensors} />
         )}
 
         {toggles.hotspots && <HotspotOverlay hotspots={hotspots} />}

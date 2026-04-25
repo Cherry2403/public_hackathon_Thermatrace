@@ -152,3 +152,12 @@ export type TempSeriesQuery = {
   range?: TimeRange;
   facilityId?: string;
 };
+
+export type RwsSensor = {
+  id: string;
+  name: string;
+  coords: LatLng;
+  tempC: number | null;
+  unit: string;
+  measuredAt: string | null;
+};

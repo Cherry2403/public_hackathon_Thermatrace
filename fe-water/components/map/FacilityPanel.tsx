@@ -43,13 +43,14 @@ export function FacilityPanel({ facility, hotspots, onClose, inline = false }: P
         inline
           ? "relative w-[360px] max-w-[calc(100vw-2rem)]"
           : "absolute right-4 bottom-4 w-[360px] max-w-[calc(100vw-2rem)]",
-        "rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)]/95 p-5 shadow-2xl backdrop-blur-md",
+        "rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)]/95 shadow-2xl backdrop-blur-md",
+        "flex flex-col max-h-[75vh]",
         "transition-all duration-300",
         open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0 select-none",
       ].join(" ")}
     >
       {facility && (
-        <>
+        <div className="overflow-y-auto overscroll-contain p-5">
           <header className="mb-3 flex items-start justify-between gap-3">
             <div>
               <div className="text-[10px] uppercase tracking-wider text-[var(--color-text-muted)]">
@@ -80,7 +81,7 @@ export function FacilityPanel({ facility, hotspots, onClose, inline = false }: P
             </p>
           )}
 
-          <dl className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-base)]/60 p-3 text-center">
+          <dl className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] p-3 text-center">
             <Stat label="Avg real" value={`${facility.avgRealTempC.toFixed(1)}°C`} />
             <Stat label="Avg predicted" value={`${facility.avgPredictedTempC.toFixed(1)}°C`} />
             <Stat
@@ -147,7 +148,7 @@ export function FacilityPanel({ facility, hotspots, onClose, inline = false }: P
               </ul>
             </section>
           )}
-        </>
+        </div>
       )}
     </aside>
   );
@@ -169,8 +170,8 @@ function Stat({
       </div>
       <div
         className={[
-          "mt-0.5 font-mono text-base",
-          accent ? "text-[var(--color-status-warning)]" : "text-[var(--color-text-primary)]",
+          "mt-0.5 font-mono text-sm text-white",
+          accent ? "opacity-80" : "opacity-70",
         ].join(" ")}
       >
         {value}
