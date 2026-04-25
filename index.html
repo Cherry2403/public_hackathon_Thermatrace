@@ -38,10 +38,26 @@
       margin-bottom: 4px;
     }
     .legend-labels { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.8; }
+
+    #export-btn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(20, 20, 30, 0.85);
+      color: #eee;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font: 12px/1.5 sans-serif;
+      cursor: pointer;
+      box-shadow: 0 1px 6px rgba(0,0,0,.5);
+    }
+    #export-btn:hover { background: rgba(40, 40, 60, 0.95); }
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <button id="export-btn">Export image</button>
   <div id="legend">
     <h4>Sea Surface Temp.</h4>
     <div class="legend-bar"></div>
@@ -55,11 +71,17 @@
       style: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
       center: [4.5, 52.7],
       zoom: 8,
+      preserveDrawingBuffer: true,
     });
 
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     map.addControl(new maplibregl.FullscreenControl(), 'top-right');
+
+    // ── Custom points of interest ─────────────────────────────────────
+    const customPoints = [
+      { name: 'Datacenter', coords: [4.9041, 52.3676] }, // Amsterdam, replace with your coords
+    ];
 
     // ── City markers ──────────────────────────────────────────────────
     const coastalPoints = [
@@ -80,6 +102,7 @@
         ],
         tileSize: 256,
       });
+      // new url: https://earthengine.googleapis.com/v1/projects/stayhydrated-494408/maps/43d86e739c3a31c5586f260fe8ec4466-64607c41c4c87077af0fa754b59e9a7c/tiles/%7Bz%7D/%7Bx%7D/%7By%7D
 
       map.addLayer({
         id: 'thermal-layer',
@@ -100,9 +123,37 @@
           .setPopup(new maplibregl.Popup({ offset: 14 }).setText(name))
           .addTo(map);
       });
+
+
+
+      fetch('http://localhost:5000/datacenters.json')
+        .then(r => r.json())
+        .then(datacenters => {
+          datacenters.forEach(dc => {
+            const el = document.createElement('div');
+            el.style.cssText = `
+              width:14px;height:14px;background:#ff5533;
+              border:2px solid #fff;border-radius:50%;
+              box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer;
+            `;
+            new maplibregl.Marker({ element: el })
+              .setLngLat([dc.longitude, dc.latitude])
+              .setPopup(new maplibregl.Popup({ offset: 12 }).setHTML(
+                `<strong>${dc.datacenter_name}</strong><br>${dc.city}`
+              ))
+              .addTo(map);
+          });
+        })
+        .catch(err => console.error('Failed to load datacenters:', err));
     });
 
-
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const canvas = document.querySelector('.maplibregl-canvas');
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'map-export.png';
+      a.click();
+    });
   </script>
 </body>
 </html>
