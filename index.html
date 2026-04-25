@@ -58,6 +58,7 @@
     }
     #toolbar button:hover { background: rgba(40, 40, 60, 0.95); }
     #dc-toggle-btn.active { background: rgba(0, 140, 255, 0.75); }
+    .layer-btn.active { background: rgba(0, 140, 255, 0.75); }
   </style>
 </head>
 <body>
@@ -65,6 +66,9 @@
   <div id="toolbar">
     <button id="export-btn">Export image</button>
     <button id="dc-toggle-btn" class="active">Datacenters: on</button>
+    <button id="layer1-btn" class="layer-btn active">Layer 1</button>
+    <button id="layer2-btn" class="layer-btn">Layer 2</button>
+    <button id="layer3-btn" class="layer-btn">Layer 3</button>
   </div>
   <div id="legend">
     <h4>Sea Surface Temp.</h4>
@@ -88,20 +92,50 @@
 
 
     map.on('load', () => {
-      map.addSource('thermal', {
+      map.addSource('thermal-1', {
         type: 'raster',
-        tiles: [
-          'https://earthengine.googleapis.com/v1/projects/stayhydrated-494408/maps/5796b04d9075047b2db282a1a0be1541-b58944b33dcfc0a213569227ce78d254/tiles/{z}/{x}/{y}'
-        ],
+        tiles: ['https://earthengine.googleapis.com/v1/projects/stayhydrated-494408/maps/5796b04d9075047b2db282a1a0be1541-b58944b33dcfc0a213569227ce78d254/tiles/{z}/{x}/{y}'],
         tileSize: 256,
       });
-      // new url: https://earthengine.googleapis.com/v1/projects/stayhydrated-494408/maps/43d86e739c3a31c5586f260fe8ec4466-64607c41c4c87077af0fa754b59e9a7c/tiles/%7Bz%7D/%7Bx%7D/%7By%7D
+      map.addSource('thermal-2', {
+        type: 'raster',
+        tiles: ['https://earthengine.googleapis.com/v1/projects/stayhydrated-494408/maps/0e9185e20755fe61d857fbf88c02019c-b774dc2a2d13bef93fd0b59ac36fba6b/tiles/{z}/{x}/{y}'],
+        tileSize: 256,
+      });
+
+      map.addSource('sentinel3-lst', {
+        type: 'raster',
+        tiles: ['http://localhost:3000/tiles/{z}/{x}/{y}'],
+        tileSize: 256,
+        minzoom: 5,
+        maxzoom: 10  // Sentinel-3 is 1km so no point going higher
+      });
 
       map.addLayer({
-        id: 'thermal-layer',
+        id: 'lst-layer',
         type: 'raster',
-        source: 'thermal',
-        paint: { 'raster-opacity': 0.8 },
+        source: 'sentinel3-lst',
+        paint: { 'raster-opacity': 0.8 }
+      });
+
+      map.addLayer({ id: 'thermal-layer-1', type: 'raster', source: 'thermal-1', paint: { 'raster-opacity': 0.8 } });
+      map.addLayer({ id: 'thermal-layer-2', type: 'raster', source: 'thermal-2', paint: { 'raster-opacity': 0.8 }, layout: { visibility: 'none' } });
+      map.setLayoutProperty('lst-layer', 'visibility', 'none');
+
+      const layerMap = {
+        'layer1-btn': 'thermal-layer-1',
+        'layer2-btn': 'thermal-layer-2',
+        'layer3-btn': 'lst-layer',
+      };
+
+      document.querySelectorAll('.layer-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          Object.entries(layerMap).forEach(([btnId, layerId]) => {
+            map.setLayoutProperty(layerId, 'visibility', btnId === this.id ? 'visible' : 'none');
+          });
+          document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+        });
       });
 
       const dcMarkers = [];
