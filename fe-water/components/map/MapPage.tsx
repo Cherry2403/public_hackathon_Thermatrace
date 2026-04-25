@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 
 const MapContainer = dynamic(
   () => import("./MapContainer").then((m) => m.MapContainer),
@@ -13,7 +14,9 @@ const MapContainer = dynamic(
 export function MapPage() {
   return (
     <div className="relative flex flex-1 overflow-hidden">
-      <MapContainer />
+      <ErrorBoundary label="Map">
+        <MapContainer />
+      </ErrorBoundary>
     </div>
   );
 }

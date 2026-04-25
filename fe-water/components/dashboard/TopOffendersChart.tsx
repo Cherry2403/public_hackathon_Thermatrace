@@ -14,6 +14,8 @@ import {
 } from "recharts";
 import type { Facility } from "@/lib/types";
 import { THRESHOLDS } from "@/lib/thresholds";
+import { SkeletonChart, EmptyState } from "@/components/ui/Skeleton";
+import { TOOLTIP_STYLE } from "./chartConfig";
 
 type Props = {
   facilities: Facility[];
@@ -40,9 +42,9 @@ export function TopOffendersChart({ facilities, loading }: Props) {
       </h2>
 
       {loading ? (
-        <div className="flex h-[220px] items-center justify-center text-xs text-[var(--color-text-muted)]">Loading…</div>
+        <SkeletonChart className="border-0 p-0 bg-transparent" />
       ) : data.length === 0 ? (
-        <div className="flex h-[220px] items-center justify-center text-xs text-[var(--color-text-muted)]">No data</div>
+        <EmptyState icon="facility" message="No facility data" subMessage="Facility deltas will appear here when loaded" className="h-[220px]" />
       ) : (
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, left: 4, bottom: 0 }}>
@@ -61,10 +63,7 @@ export function TopOffendersChart({ facilities, loading }: Props) {
               tickLine={false}
               width={130}
             />
-            <Tooltip
-              contentStyle={{ background: "#111827", border: "1px solid #1f2937", borderRadius: 8, fontSize: 12 }}
-              formatter={(v) => [`+${Number(v).toFixed(1)}°C`, "Δ above baseline"]}
-            />
+            <Tooltip {...TOOLTIP_STYLE} formatter={(v) => [`+${Number(v).toFixed(1)}°C`, "Δ above baseline"]} />
             <Bar dataKey="delta" radius={[0, 4, 4, 0]} maxBarSize={18}>
               {data.map((entry, i) => (
                 <Cell key={i} fill={barColor(entry.delta)} />

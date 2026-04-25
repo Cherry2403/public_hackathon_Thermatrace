@@ -2,6 +2,8 @@
 
 // KPIBar — 4 stat cards: active hotspots / facilities over threshold / worst delta today / last satellite pass
 
+import { Skeleton } from "@/components/ui/Skeleton";
+
 type Card = {
   label: string;
   value: string | number;
@@ -39,18 +41,10 @@ type Props = {
 };
 
 export function KPIBar({ activeHotspots, facilitiesOverThreshold, worstDelta, loading }: Props) {
-  // Static: last satellite pass is derived from the fixed mock timestamp
-  const lastPass = "2026-04-25 10:42 UTC";
-
   if (loading) {
     return (
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="h-[88px] animate-pulse rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)]"
-          />
-        ))}
+        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[88px] rounded-xl" />)}
       </div>
     );
   }

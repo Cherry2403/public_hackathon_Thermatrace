@@ -1,3 +1,55 @@
+// =============================================================================
+// BE ↔ FE DATA CONTRACT
+// =============================================================================
+// This file is the single integration point. When analysis/app.py is wired to
+// a real backend, only the ENDPOINTS values change. All function signatures,
+// filter shapes, and return types stay the same.
+//
+// MATCH TABLE — analysis output → FE endpoint:
+//
+// BE (analysis/app.py)                       FE endpoint + type
+// ─────────────────────────────────────────────────────────────
+// get_observation_dataframe() → CSV          → getTemperatureSeries() → TempReading[]
+//   .outlet_temp_c                               .actual  (per-zone)
+//   .background_temp_c                           .predicted
+//   .delta_temp_c                                .delta
+//   .date                                        .timestamp
+//
+// build_daily_interpolation() → CSV          → getTemperatureSeries() (daily)
+//   .outlet_pred_c                               .actual
+//   .background_pred_c                           .predicted
+//   .delta_pred_c                                .delta
+//   .risk_level  HIGH/MEDIUM/LOW                 → AnomalyScore.band  critical/elevated/normal
+//
+// Landsat overpass + zone geometry           → getSatelliteZones() → SatelliteZone[]
+//   outlet_buffer (300m radius)                  .outletRadiusM
+//   background_buffer (500m ring)                .backgroundRadiusM
+//   outlet_temp_c                                .outletTempC
+//   background_temp_c                            .backgroundTempC
+//   delta_temp_c                                 .delta
+//   outlet_pred_c                                .predictedOutletTempC
+//   background_pred_c                            .predictedBackgroundTempC
+//   delta_pred_c                                 .predictedDelta
+//   risk_level                                   .riskLevel
+//   SPACECRAFT_ID                                .satellite
+//
+// Hotspot detection (anomaly_flag=True)      → getHotspots() → Hotspot[]
+//   coords (LON/LAT from .env)                   .coords
+//   delta_temp_c                                 .delta
+//   outlet_buffer (300 m)                        .radius
+//   risk level HIGH                              .confidence (HIGH → 0.9+)
+//
+// Sensor buoy feeds (future)                 → getSensors() → SensorReading[]
+//   tempC measured on water                      .tempC
+//   background_temp_c (baseline)                 .baseline
+//
+// INTEGRATION PLAN:
+//   1. BE exposes Flask/FastAPI endpoints at NEXT_PUBLIC_API_URL
+//   2. Swap ENDPOINTS values to e.g. "/satellite-zones", "/observations"
+//   3. Add auth header injection in request() if needed
+//   4. Nothing else in the FE changes
+// =============================================================================
+
 import type {
   Alert,
   AlertFilters,
@@ -5,6 +57,7 @@ import type {
   Facility,
   FacilityFilters,
   Hotspot,
+  SatelliteZone,
   SensorReading,
   TempReading,
   TempSeriesQuery,
@@ -19,6 +72,7 @@ const ENDPOINTS = {
   facilities: "/facilities.json",
   hotspots: "/hotspots.json",
   sensors: "/sensors.json",
+  satelliteZones: "/satellite-zones.json",
   temperatureSeries: "/temperature-series.json",
   alerts: "/alerts.json",
   anomalyScores: "/anomaly-scores.json",
@@ -88,6 +142,15 @@ export async function getHotspots(): Promise<Hotspot[]> {
 
 export async function getSensors(): Promise<SensorReading[]> {
   return request<SensorReading[]>(ENDPOINTS.sensors);
+}
+
+/**
+ * Satellite thermal analysis zones derived from Landsat 8/9 overpasses.
+ * Matches analysis/app.py zone geometry + get_observation_dataframe() output.
+ * BE will expose: GET /api/satellite-zones (or /api/satellite-zones?waterBody=IJ)
+ */
+export async function getSatelliteZones(): Promise<SatelliteZone[]> {
+  return request<SatelliteZone[]>(ENDPOINTS.satelliteZones);
 }
 
 export async function getTemperatureSeries(
