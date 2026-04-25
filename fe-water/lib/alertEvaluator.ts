@@ -28,7 +28,7 @@ export function evaluateAlerts(
 
     alerts.push({
       id: `eval-${f.id}`,
-      timestamp: f.lastSatellitePass,
+      timestamp: new Date().toISOString(),
       facilityId: f.id,
       facilityName: f.name,
       delta: f.delta,

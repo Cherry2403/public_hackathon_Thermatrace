@@ -10,14 +10,14 @@ import { FacilityPanel } from "@/components/map/FacilityPanel";
 import { Skeleton, EmptyState } from "@/components/ui/Skeleton";
 import { THRESHOLDS } from "@/lib/thresholds";
 
-type SortKey = "name" | "avgOutletTempC" | "avgBaselineTempC" | "delta" | "status";
+type SortKey = "name" | "avgRealTempC" | "avgPredictedTempC" | "delta" | "status";
 type SortDir = "asc" | "desc";
 
-// Generate a synthetic sparkline from the facility's satellite-derived avg temps
+// Generate a synthetic sparkline from the facility's avg temps
 function sparkData(f: Facility): number[] {
-  // Produce a 10-point synthetic trend ending at avgOutletTempC (7-day satellite avg)
-  const base = f.avgBaselineTempC;
-  const diff = f.avgOutletTempC - base;
+  // Produce a 10-point synthetic trend ending at avgRealTempC
+  const base = f.avgPredictedTempC;
+  const diff = f.avgRealTempC - base;
   return Array.from({ length: 10 }, (_, i) => {
     const noise = (Math.sin(i * 2.1 + f.delta) * 0.3);
     return +(base + (diff * i) / 9 + noise).toFixed(2);
@@ -26,8 +26,8 @@ function sparkData(f: Facility): number[] {
 
 function sortFacilities(facilities: Facility[], key: SortKey, dir: SortDir): Facility[] {
   return [...facilities].sort((a, b) => {
-    let va: string | number = a[key] as string | number;
-    let vb: string | number = b[key] as string | number;
+    let va: string | number = (a as any)[key] as string | number;
+    let vb: string | number = (b as any)[key] as string | number;
     if (key === "status") {
       const order = { critical: 0, warning: 1, normal: 2 };
       va = order[a.status];
@@ -108,8 +108,8 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
                 <tr className="border-b border-[var(--color-border-subtle)]">
                   <Th col="name" label="Facility" />
                   <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Type</th>
-                  <Th col="avgOutletTempC" label="Avg outlet °C" />
-                  <Th col="avgBaselineTempC" label="Baseline" />
+                  <Th col="avgRealTempC" label="Real °C (avg)" />
+                  <Th col="avgPredictedTempC" label="Predicted °C" />
                   <Th col="delta" label="Δ °C" />
                   <Th col="status" label="Status" />
                   <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Trend</th>
@@ -131,8 +131,8 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
                     >
                       <td className="px-3 py-2.5 font-medium text-[var(--color-text-primary)]">{f.name}</td>
                       <td className="px-3 py-2.5 text-[11px] text-[var(--color-text-muted)]">{TYPE_LABEL[f.type]}</td>
-                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-primary)]">{f.avgOutletTempC.toFixed(1)}</td>
-                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-muted)]">{f.avgBaselineTempC.toFixed(1)}</td>
+                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-primary)]">{f.avgRealTempC.toFixed(1)}</td>
+                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-muted)]">{f.avgPredictedTempC.toFixed(1)}</td>
                       <td className={[
                         "px-3 py-2.5 font-mono font-semibold",
                         f.delta >= THRESHOLDS.critical ? "text-[var(--color-status-critical)]"

@@ -63,14 +63,12 @@ Returns the full list of monitored industrial facilities.
     "type": "datacenter",             // "datacenter" | "factory" | "suspect"
     "operator": "Equinix",            // optional
     "coords": { "lat": 52.378, "lng": 4.898 },
-    // ── Satellite-derived thermal fields (NO per-facility sensors exist) ──
-    // BE: spatial join of facility.coords with nearby SatelliteZone records;
-    //     average outletTempC / backgroundTempC over the most recent 7 days of overpasses.
-    "avgOutletTempC": 24.6,           // °C — 7-day avg satellite outlet temp near facility coords
-    "avgBaselineTempC": 18.9,         // °C — 7-day avg satellite background (reference) temp
-    "delta": 5.7,                     // avgOutletTempC − avgBaselineTempC
+    // ── Thermal data (no per-facility sensors; comes from satellite, buoys, or other sources) ──
+    "avgRealTempC": 24.6,             // °C — 7-day average actual water temperature
+    "avgPredictedTempC": 18.9,        // °C — 7-day average predicted/baseline temperature
+    "delta": 5.7,                     // avgRealTempC − avgPredictedTempC
     "status": "critical",             // derived from delta: normal/<2 | warning/≥2 | critical/≥5
-    "lastSatellitePass": "2026-04-25T10:42:00Z", // ISO 8601 — date of most recent Landsat overpass
+    "dataSource": "Landsat-8 · 2026-04-25T10:42Z", // where the data came from (can be any source)
     // ─────────────────────────────────────────────────────────────────────
     "description": "Primary colocation facility …", // optional
     "news": [                         // optional — recent press about thermal discharge
@@ -85,9 +83,9 @@ Returns the full list of monitored industrial facilities.
 ]
 ```
 
-> **Important:** there are no physical sensors at individual facilities. `avgOutletTempC` and `avgBaselineTempC` are computed by the BE by finding all `SatelliteZone` records within ~500 m of the facility's coordinates and averaging their `outletTempC` / `backgroundTempC` values over the last 7 days of Landsat overpasses. `lastSatellitePass` is the timestamp of the most recent such overpass.
+> **Important:** `avgRealTempC` and `avgPredictedTempC` are 7-day averages from whatever data sources are available — satellite (Landsat), buoy sensors, or combinations. `dataSource` is a human-readable string describing the origin: e.g., `"Landsat-8 · 2026-04-25T10:42Z"` or `"Sensor buoy IJ-01 · 2026-04-25T10:30Z"` or `"Hybrid (Landsat + buoy) · 2026-04-25T10:30Z"`.
 
-**BE source:** known facility registry + spatial join against `get_observation_dataframe()` output (grouped by date + nearest zone).
+**BE source:** known facility registry + spatial join against thermal data from any available source (satellite, sensors, or both).
 
 ---
 

@@ -19,22 +19,21 @@ export type Facility = {
   operator?: string;
   coords: LatLng;
   /**
-   * 7-day satellite-derived average outlet temperature near this facility's coords (°C).
-   * BE: spatial join of facility coords with nearby SatelliteZone.outletTempC values.
-   * There are NO per-facility sensors — this comes entirely from Landsat overpass data.
+   * 7-day average actual water temperature near this facility's coords (°C).
+   * BE: spatial join or nearby sensor data; can come from satellite (Landsat), buoy sensor, or other source.
    */
-  avgOutletTempC: number;
+  avgRealTempC: number;
   /**
-   * 7-day satellite-derived average background (reference) temperature (°C).
-   * Corresponds to SatelliteZone.backgroundTempC for the nearest zone.
+   * 7-day average predicted/expected baseline temperature (°C).
+   * Used as the reference point to compute delta.
    */
-  avgBaselineTempC: number;
-  /** avgOutletTempC − avgBaselineTempC */
+  avgPredictedTempC: number;
+  /** avgRealTempC − avgPredictedTempC */
   delta: number;
   /** Derived from delta: normal / warning / critical */
   status: Status;
-  /** ISO date of the most recent Landsat overpass covering this facility's location */
-  lastSatellitePass: string;
+  /** Data source description: e.g. "Landsat-8 · 2026-04-25T10:42Z" or "Sensor buoy IJ-01 · 2026-04-25T10:30Z" */
+  dataSource: string;
   description?: string;
   news?: NewsItem[];
 };
