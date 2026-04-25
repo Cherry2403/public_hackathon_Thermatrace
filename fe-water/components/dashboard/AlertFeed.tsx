@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import type { Alert, Severity } from "@/lib/types";
+import { Skeleton, EmptyState } from "@/components/ui/Skeleton";
 
 type Props = {
   alerts: Alert[];
@@ -59,12 +60,10 @@ export function AlertFeed({ alerts, loading }: Props) {
       {/* List */}
       {loading ? (
         <div className="space-y-2">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-14 animate-pulse rounded-lg bg-[var(--color-base)]" />
-          ))}
+          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full" />)}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="py-8 text-center text-xs text-[var(--color-text-muted)]">No alerts match filter</div>
+        <EmptyState icon="alert" message="No alerts match filter" subMessage="All clear — no threshold breaches" />
       ) : (
         <ul className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
           {filtered.map((a) => (

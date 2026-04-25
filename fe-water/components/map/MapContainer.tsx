@@ -11,6 +11,8 @@ import {
   type LayerToggles,
 } from "./LayerControls";
 import { SensorLayer } from "./SensorLayer";
+import { SatelliteZoneLayer } from "./SatelliteZoneLayer";
+import { SatelliteTileLayer } from "./SatelliteTileLayer";
 import { FacilityMarkers } from "./FacilityMarkers";
 import { HotspotOverlay } from "./HotspotOverlay";
 import { FlowArrows } from "./FlowArrows";
@@ -25,7 +27,7 @@ const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 export function MapContainer() {
-  const { facilities, hotspots, sensors, loading, error } = useMapData();
+  const { facilities, hotspots, sensors, satelliteZones, loading, error } = useMapData();
   const [toggles, setToggles] = useState<LayerToggles>(DEFAULT_LAYERS);
   const [selected, setSelected] = useState<Facility | null>(null);
 
@@ -54,6 +56,16 @@ export function MapContainer() {
           attribution={TILE_ATTRIBUTION}
           subdomains={["a", "b", "c", "d"]}
         />
+
+        {/* Full-scene GEE raster tile layer — rendered first (base imagery) */}
+        {toggles.satelliteTiles && (
+          <SatelliteTileLayer source={toggles.satelliteTileSource} opacity={0.7} />
+        )}
+
+        {/* Satellite thermal zones — rendered above raster so circles are visible */}
+        {toggles.satelliteZones && satelliteZones.length > 0 && (
+          <SatelliteZoneLayer zones={satelliteZones} />
+        )}
 
         {toggles.sensors && sensors.length > 0 && (
           <SensorLayer sensors={sensors} />

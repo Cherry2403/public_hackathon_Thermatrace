@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAlertCount } from "@/components/ui/AlertCountContext";
 
 const LINKS = [
   { href: "/", label: "Map" },
@@ -10,6 +11,7 @@ const LINKS = [
 
 export function NavBar() {
   const pathname = usePathname();
+  const { ongoingCount } = useAlertCount();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-border-subtle)] bg-[var(--color-base)]/85 backdrop-blur-md">
@@ -29,18 +31,25 @@ export function NavBar() {
           {LINKS.map((link) => {
             const active =
               link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+            const showBadge = link.href === "/dashboard" && ongoingCount > 0;
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 className={[
-                  "rounded-md px-3 py-1.5 transition-colors",
+                  "relative rounded-md px-3 py-1.5 transition-colors",
                   active
                     ? "bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]"
                     : "text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)] hover:text-[var(--color-text-primary)]",
                 ].join(" ")}
               >
                 {link.label}
+                {/* Alert count badge — shown on Dashboard link when there are ongoing alerts */}
+                {showBadge && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[var(--color-status-critical)] px-1 text-[9px] font-bold leading-none text-white shadow-md">
+                    {ongoingCount > 9 ? "9+" : ongoingCount}
+                  </span>
+                )}
               </Link>
             );
           })}

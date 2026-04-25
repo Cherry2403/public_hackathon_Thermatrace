@@ -1,7 +1,13 @@
 "use client";
 
+import type { SatelliteTileSource } from "./SatelliteTileLayer";
+import { SATELLITE_TILE_URLS } from "./SatelliteTileLayer";
+
 export type LayerToggles = {
   sensors: boolean;
+  satelliteZones: boolean;
+  satelliteTiles: boolean;
+  satelliteTileSource: SatelliteTileSource;
   hotspots: boolean;
   facilities: boolean;
   flow: boolean;
@@ -9,6 +15,9 @@ export type LayerToggles = {
 
 export const DEFAULT_LAYERS: LayerToggles = {
   sensors: true,
+  satelliteZones: true,
+  satelliteTiles: false, // off by default — heavy raster overlay
+  satelliteTileSource: "landsat8",
   hotspots: true,
   facilities: true,
   flow: true,
@@ -17,6 +26,11 @@ export const DEFAULT_LAYERS: LayerToggles = {
 type Props = {
   toggles: LayerToggles;
   onChange: (next: LayerToggles) => void;
+};
+
+const TILE_SOURCE_LABELS: Record<SatelliteTileSource, string> = {
+  landsat8: "Landsat 8 (summer composite)",
+  landsat9: "Landsat 9 (alternate scene)",
 };
 
 export function LayerControls({ toggles, onChange }: Props) {
@@ -49,6 +63,50 @@ export function LayerControls({ toggles, onChange }: Props) {
             <LegendDot color="#f59e0b" label="Elevated (+2°C)" />
             <LegendDot color="#ef4444" label="Critical hotspot (+4°C)" />
           </div>
+        </Group>
+
+        <Group label="Satellite — Landsat 8/9">
+          <Toggle
+            label="Thermal zones"
+            description="Analysis points: outlet + background rings"
+            checked={toggles.satelliteZones}
+            onChange={set("satelliteZones")}
+            swatch="#a78bfa"
+          />
+          {toggles.satelliteZones && (
+            <div className="ml-2 mt-0.5 space-y-0.5 text-[11px] text-[var(--color-text-muted)]">
+              <LegendDot color="#60a5fa" label="LOW — normal" />
+              <LegendDot color="#f59e0b" label="MEDIUM — threshold breached" />
+              <LegendDot color="#ef4444" label="HIGH — both thresholds" />
+              <div className="text-[10px] mt-0.5 opacity-60">Solid = outlet · Dashed = background ref</div>
+            </div>
+          )}
+
+          <Toggle
+            label="Full thermal map"
+            description="GEE raster tiles — full-scene LST"
+            checked={toggles.satelliteTiles}
+            onChange={set("satelliteTiles")}
+            swatch="#f97316"
+          />
+          {toggles.satelliteTiles && (
+            <div className="ml-2 mt-1">
+              <select
+                value={toggles.satelliteTileSource}
+                onChange={(e) =>
+                  onChange({ ...toggles, satelliteTileSource: e.target.value as SatelliteTileSource })
+                }
+                className="w-full rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-2 py-1 text-[11px] text-[var(--color-text-primary)] focus:outline-none"
+              >
+                {(Object.keys(SATELLITE_TILE_URLS) as SatelliteTileSource[]).map((key) => (
+                  <option key={key} value={key}>{TILE_SOURCE_LABELS[key]}</option>
+                ))}
+              </select>
+              <div className="mt-1 text-[10px] text-[var(--color-text-muted)] opacity-70">
+                Blue (cold) → red (warm) · 30 m/px
+              </div>
+            </div>
+          )}
         </Group>
 
         <Group label="Overlays">

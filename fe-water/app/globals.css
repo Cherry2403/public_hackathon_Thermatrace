@@ -29,38 +29,29 @@
   --color-thermal-5: #d73027;
 }
 
-:root {
-  color-scheme: dark;
+/*
+  Only plain CSS that Tailwind cannot express belongs below this line:
+  @keyframes, map-library overrides, ::selection, scrollbar pseudo-elements.
+  Everything else → Tailwind utility classes.
+*/
+
+/* Toast slide-in — no tailwindcss-animate dependency */
+@keyframes toast-slide-in {
+  from { transform: translateX(110%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+.toast-enter {
+  animation: toast-slide-in 0.2s ease-out forwards;
 }
 
-html,
-body {
-  background: var(--color-base);
-  color: var(--color-text-primary);
-}
-
-body {
-  font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
+/* Selection highlight */
 ::selection {
   background: var(--color-accent);
   color: var(--color-text-primary);
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: var(--color-base);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-border-strong);
-  border-radius: 6px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #3b4a66;
-}
+/* Scrollbar — Tailwind has no scrollbar utilities without a plugin */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-base); }
+::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: #3b4a66; }

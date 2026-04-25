@@ -4,6 +4,7 @@
 
 import type { Hotspot, Facility } from "@/lib/types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { Skeleton, EmptyState } from "@/components/ui/Skeleton";
 
 type Props = {
   hotspots: Hotspot[];
@@ -22,12 +23,10 @@ export function CorrelationPanel({ hotspots, facilities, loading }: Props) {
 
       {loading ? (
         <div className="space-y-2">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-14 animate-pulse rounded-lg bg-[var(--color-base)]" />
-          ))}
+          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full" />)}
         </div>
       ) : hotspots.length === 0 ? (
-        <div className="py-8 text-center text-xs text-[var(--color-text-muted)]">No hotspots detected</div>
+        <EmptyState icon="map" message="No hotspots detected" subMessage="Correlation will appear when thermal anomalies are found" />
       ) : (
         <ul className="space-y-2">
           {hotspots.map((h) => {

@@ -7,6 +7,8 @@ import type { Facility, Hotspot } from "@/lib/types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Sparkline } from "@/components/ui/Sparkline";
 import { FacilityPanel } from "@/components/map/FacilityPanel";
+import { Skeleton, EmptyState } from "@/components/ui/Skeleton";
+import { THRESHOLDS } from "@/lib/thresholds";
 
 type SortKey = "name" | "currentTemp" | "predictedTemp" | "delta" | "status";
 type SortDir = "asc" | "desc";
@@ -95,10 +97,10 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
 
         {loading ? (
           <div className="space-y-1.5">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-10 animate-pulse rounded bg-[var(--color-base)]" />
-            ))}
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-full" />)}
           </div>
+        ) : sorted.length === 0 ? (
+          <EmptyState icon="facility" message="No facilities loaded" subMessage="Facility data will appear here once connected to the API" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
@@ -133,8 +135,8 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
                       <td className="px-3 py-2.5 font-mono text-[var(--color-text-muted)]">{f.predictedTemp.toFixed(1)}</td>
                       <td className={[
                         "px-3 py-2.5 font-mono font-semibold",
-                        f.delta >= 5 ? "text-[var(--color-status-critical)]"
-                          : f.delta >= 2 ? "text-[var(--color-status-warning)]"
+                        f.delta >= THRESHOLDS.critical ? "text-[var(--color-status-critical)]"
+                          : f.delta >= THRESHOLDS.warning ? "text-[var(--color-status-warning)]"
                           : "text-[var(--color-text-muted)]",
                       ].join(" ")}>
                         {f.delta >= 0 ? "+" : ""}{f.delta.toFixed(1)}
@@ -145,7 +147,7 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
                       <td className="px-3 py-2.5">
                         <Sparkline
                           data={sparkData(f)}
-                          color={f.delta >= 5 ? "#ef4444" : f.delta >= 2 ? "#f59e0b" : "#3b82f6"}
+                          color={f.delta >= THRESHOLDS.critical ? "#ef4444" : f.delta >= THRESHOLDS.warning ? "#f59e0b" : "#3b82f6"}
                         />
                       </td>
                     </tr>

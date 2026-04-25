@@ -3,7 +3,7 @@
 // TempComparisonChart — dual line chart: predicted vs actual temp over time
 // with time-range selector (24h / 7d / 30d) and region filter
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   ResponsiveContainer,
   LineChart,
@@ -16,9 +16,9 @@ import {
 } from "recharts";
 import { getTemperatureSeries } from "@/lib/api";
 import type { TimeRange, TempReading } from "@/lib/types";
-import { useEffect } from "react";
+import { SkeletonChart, EmptyState } from "@/components/ui/Skeleton";
+import { CHART_REGIONS, TOOLTIP_STYLE } from "./chartConfig";
 
-const REGIONS = ["All", "Noordzeekanaal", "IJ", "Amstel"];
 const RANGES: TimeRange[] = ["24h", "7d", "30d"];
 
 function fmt(ts: string): string {
@@ -74,7 +74,7 @@ export function TempComparisonChart() {
             onChange={(e) => setRegion(e.target.value)}
             className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-base)] px-2 py-1 text-xs text-[var(--color-text-secondary)] focus:outline-none"
           >
-            {REGIONS.map((r) => (
+            {CHART_REGIONS.map((r) => (
               <option key={r} value={r}>{r}</option>
             ))}
           </select>
@@ -100,13 +100,9 @@ export function TempComparisonChart() {
 
       {/* Chart */}
       {loading ? (
-        <div className="flex h-[220px] items-center justify-center text-xs text-[var(--color-text-muted)]">
-          Loading…
-        </div>
+        <SkeletonChart className="border-0 p-0 bg-transparent" />
       ) : data.length === 0 ? (
-        <div className="flex h-[220px] items-center justify-center text-xs text-[var(--color-text-muted)]">
-          No data for selected range
-        </div>
+        <EmptyState icon="chart" message="No data for selected range" subMessage="Try a wider time range or different region" className="h-[220px]" />
       ) : (
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={data} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
@@ -122,10 +118,7 @@ export function TempComparisonChart() {
               tickLine={false}
               unit="°C"
             />
-            <Tooltip
-              contentStyle={{ background: "#111827", border: "1px solid #1f2937", borderRadius: 8, fontSize: 12 }}
-              labelStyle={{ color: "#9ca3af" }}
-            />
+            <Tooltip {...TOOLTIP_STYLE} />
             <Legend wrapperStyle={{ fontSize: 11, color: "#9ca3af" }} />
             <Line type="monotone" dataKey="predicted" stroke="#4575b4" dot={false} strokeWidth={2} name="Predicted" />
             <Line type="monotone" dataKey="actual" stroke="#fdae61" dot={false} strokeWidth={2} name="Actual" />

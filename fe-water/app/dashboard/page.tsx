@@ -7,6 +7,7 @@ import { FacilityTable } from "@/components/dashboard/FacilityTable";
 import { TopOffendersChart } from "@/components/dashboard/TopOffendersChart";
 import { AlertFeed } from "@/components/dashboard/AlertFeed";
 import { CorrelationPanel } from "@/components/dashboard/CorrelationPanel";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import {
   useDashboardData,
   kpiActiveHotspots,
@@ -18,36 +19,38 @@ export default function DashboardPage() {
   const { facilities, hotspots, alerts, loading } = useDashboardData();
 
   return (
-    <section className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6 px-5 py-8">
-      {/* Page header */}
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Analytics Dashboard</h1>
-        <p className="text-sm text-[var(--color-text-muted)]">
-          Real-time thermal monitoring · Landsat 8 TIRS1 · Amsterdam waterways
-        </p>
-      </header>
+    <ErrorBoundary label="Dashboard">
+      <section className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6 px-4 py-6 sm:px-5 sm:py-8">
+        {/* Page header */}
+        <header className="space-y-1">
+          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Analytics Dashboard</h1>
+          <p className="text-sm text-[var(--color-text-muted)]">
+            Real-time thermal monitoring · Landsat 8 TIRS1 · Amsterdam waterways
+          </p>
+        </header>
 
-      {/* KPI bar */}
-      <KPIBar
-        activeHotspots={kpiActiveHotspots(hotspots)}
-        facilitiesOverThreshold={kpiFacilitiesOverThreshold(facilities)}
-        worstDelta={kpiWorstDelta(facilities)}
-        loading={loading}
-      />
+        {/* KPI bar */}
+        <KPIBar
+          activeHotspots={kpiActiveHotspots(hotspots)}
+          facilitiesOverThreshold={kpiFacilitiesOverThreshold(facilities)}
+          worstDelta={kpiWorstDelta(facilities)}
+          loading={loading}
+        />
 
-      {/* 2-column grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <TempComparisonChart />
-        <AnomalyScoreChart />
-        <TopOffendersChart facilities={facilities} loading={loading} />
-        <AlertFeed alerts={alerts} loading={loading} />
-      </div>
+        {/* 2-column grid */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <TempComparisonChart />
+          <AnomalyScoreChart />
+          <TopOffendersChart facilities={facilities} loading={loading} />
+          <AlertFeed alerts={alerts} loading={loading} />
+        </div>
 
-      {/* Full-width facility table */}
-      <FacilityTable facilities={facilities} hotspots={hotspots} loading={loading} />
+        {/* Full-width facility table */}
+        <FacilityTable facilities={facilities} hotspots={hotspots} loading={loading} />
 
-      {/* Hotspot → source correlation */}
-      <CorrelationPanel facilities={facilities} hotspots={hotspots} loading={loading} />
-    </section>
+        {/* Hotspot → source correlation */}
+        <CorrelationPanel facilities={facilities} hotspots={hotspots} loading={loading} />
+      </section>
+    </ErrorBoundary>
   );
 }
