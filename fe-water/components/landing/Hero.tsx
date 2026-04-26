@@ -55,7 +55,7 @@ export default function Hero() {
             <p className="mt-5 text-[var(--color-text-secondary)] leading-relaxed"
               style={{ fontSize: "clamp(1rem,2vw,1.15rem)", maxWidth: 480 }}>
               Real-time thermal pollution monitoring for the data centre age.
-              We surface what satellites see and sensors measure — before it
+              We surface what satellites see and sensors measure, before it
               becomes an ecological incident or a regulatory crisis.
             </p>
 

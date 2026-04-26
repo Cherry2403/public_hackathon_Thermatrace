@@ -3,10 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const LINKS = [
-  { href: "#problem", label: "Problem" },
-  { href: "#solution", label: "Solution" },
-  { href: "#dashboard", label: "Demo" },
-  { href: "#invest", label: "Invest" },
+  { href: "#contact", label: "Contact" },
 ];
 
 export default function NavBar() {
@@ -33,7 +30,7 @@ export default function NavBar() {
             className="w-2.5 h-2.5 rounded-full bg-[var(--color-red)]"
             style={{ animation: "brand-pulse 2s ease-in-out infinite" }}
           />
-          <span className="font-mono">ThermaTrace</span>
+          <span className="font-mono text-white">ThermaTrace</span>
         </a>
 
         {/* Desktop links */}
