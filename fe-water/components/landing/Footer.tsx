@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto flex flex-col items-center gap-4 text-center">
         <span className="font-mono font-bold text-white text-lg tracking-tight">ThermaTrace</span>
         <p className="text-[var(--color-text-secondary)] text-sm">
-          Questions, partnerships, or press enquiries — reach us at
+          Questions, partnerships, or press enquiries. Reach us at
         </p>
         <a
           href="mailto:dieppn05@gmail.com"

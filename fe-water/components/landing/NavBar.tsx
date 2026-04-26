@@ -25,13 +25,13 @@ export default function NavBar() {
     >
       <div className="max-w-7xl mx-auto px-5 h-16 flex items-center gap-8">
         {/* Brand */}
-        <a href="#" className="flex items-center gap-2.5 font-bold text-base tracking-tight shrink-0">
+        <Link href="/" className="flex items-center gap-2.5 font-bold text-base tracking-tight shrink-0">
           <span
             className="w-2.5 h-2.5 rounded-full bg-[var(--color-red)]"
             style={{ animation: "brand-pulse 2s ease-in-out infinite" }}
           />
           <span className="font-mono text-white">ThermaTrace</span>
-        </a>
+        </Link>
 
         {/* Desktop links */}
         <nav className="hidden md:flex items-center gap-1 text-sm ml-4">

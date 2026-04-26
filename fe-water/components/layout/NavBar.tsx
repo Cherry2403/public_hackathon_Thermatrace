@@ -7,6 +7,7 @@ import { useAlertCount } from "@/components/ui/AlertCountContext";
 const LINKS = [
   { href: "/", label: "Map" },
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/landingpage", label: "Landing Page" },
 ];
 
 export function NavBar() {
