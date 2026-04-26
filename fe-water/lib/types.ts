@@ -18,21 +18,15 @@ export type Facility = {
   type: FacilityType;
   operator?: string;
   coords: LatLng;
-  /**
-   * 7-day average actual water temperature near this facility's coords (°C).
-   * BE: spatial join or nearby sensor data; can come from satellite (Landsat), buoy sensor, or other source.
-   */
-  avgRealTempC: number;
-  /**
-   * 7-day average predicted/expected baseline temperature (°C).
-   * Used as the reference point to compute delta.
-   */
-  avgPredictedTempC: number;
-  /** avgRealTempC − avgPredictedTempC */
+  /** Measured outlet water temperature near this facility (°C). Null if no sensor data. */
+  outletTempC: number | null;
+  /** Baseline (background/historical average) water temperature (°C). Null if no sensor data. */
+  baselineTempC: number | null;
+  /** outletTempC − baselineTempC (0 when no data) */
   delta: number;
   /** Derived from delta: normal / warning / critical */
   status: Status;
-  /** Data source description: e.g. "Landsat-8 · 2026-04-25T10:42Z" or "Sensor buoy IJ-01 · 2026-04-25T10:30Z" */
+  /** Data source description: e.g. "Landsat-8 · 2026-04-25T10:42Z" or "WKP sensor · 2025-12-30T..." */
   dataSource: string;
   description?: string;
   news?: NewsItem[];
@@ -70,7 +64,7 @@ export type Alert = {
 };
 
 
-export type TimeRange = "24h" | "7d" | "30d";
+export type TimeRange = "1m" | "3m" | "6m" | "1y";
 
 export type FacilityFilters = {
   status?: Status;
@@ -94,61 +88,17 @@ export type SensorReading = {
   recordedAt: string;
 };
 
-// ─── Satellite Analysis Zone ──────────────────────────────────────────────────
-// Mirrors the output shape from analysis/app.py (BE).
-// BE produces one zone per analysis point (outlet + background ring).
-// When BE integrates: GET /api/satellite-zones → array of SatelliteZone
-
-/** Risk classification matching BE's HIGH / MEDIUM / LOW */
-export type RiskLevel = "HIGH" | "MEDIUM" | "LOW";
-
-/**
- * A single Landsat-derived thermal analysis zone.
- *
- * BE source: analysis/app.py → get_observation_dataframe() + build_daily_interpolation()
- *
- * Field mapping (BE CSV → FE type):
- *   outlet_temp_c        → outletTempC
- *   background_temp_c    → backgroundTempC
- *   delta_temp_c         → delta
- *   outlet_pred_c        → predictedOutletTempC
- *   background_pred_c    → predictedBackgroundTempC
- *   delta_pred_c         → predictedDelta
- *   risk_level           → riskLevel
- *   satellite            → satellite
- */
-export type SatelliteZone = {
-  id: string;
-  name: string;
-  /** Centre of the outlet / hotspot zone */
-  coords: LatLng;
-  /** Outlet zone radius in metres — BE uses 300 m */
-  outletRadiusM: number;
-  /** Background reference ring — outer radius in metres — BE uses 500 m */
-  backgroundRadiusM: number;
-  /** Mean measured temp in outlet zone from latest Landsat overpass */
-  outletTempC: number | null;
-  /** Mean measured temp in background (reference) zone */
-  backgroundTempC: number | null;
-  /** outletTempC − backgroundTempC */
-  delta: number | null;
-  /** Interpolated/predicted outlet temp from daily series */
-  predictedOutletTempC: number | null;
-  /** Interpolated/predicted background temp */
-  predictedBackgroundTempC: number | null;
-  /** Predicted delta from daily series */
-  predictedDelta: number | null;
-  /** Risk classification from BE thresholds (abs ≥ 25°C AND/OR Δ ≥ 1°C) */
-  riskLevel: RiskLevel;
-  /** Landsat satellite that produced the observation */
-  satellite?: string;
-  /** ISO date of latest Landsat overpass used */
-  observedAt: string;
-  /** Water body name for display */
-  waterBody?: string;
-};
 
 export type TempSeriesQuery = {
   range?: TimeRange;
   facilityId?: string;
+};
+
+export type RwsSensor = {
+  id: string;
+  name: string;
+  coords: LatLng;
+  tempC: number | null;
+  unit: string;
+  measuredAt: string | null;
 };

@@ -21,7 +21,7 @@ export function NavBar() {
             aria-hidden
             className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--color-status-critical)] shadow-[0_0_12px_rgba(239,68,68,0.7)]"
           />
-          <span>HeatWatch</span>
+          <span>ThermaTrace</span>
           <span className="hidden text-xs font-normal text-[var(--color-text-muted)] sm:inline">
             Thermal Anomaly Monitor
           </span>
@@ -55,12 +55,6 @@ export function NavBar() {
           })}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-3 text-xs text-[var(--color-text-muted)] md:flex">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--color-status-normal)]" />
-            Landsat 8 · Band 10 (TIRS1)
-          </span>
-        </div>
       </div>
     </header>
   );

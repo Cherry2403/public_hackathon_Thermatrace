@@ -10,12 +10,13 @@ import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import {
   useDashboardData,
   kpiActiveHotspots,
-  kpiFacilitiesOverThreshold,
   kpiWorstDelta,
+  kpiLastDataSource,
 } from "@/components/dashboard/useDashboardData";
 
 export default function DashboardPage() {
-  const { facilities, hotspots, alerts, loading } = useDashboardData();
+  const { facilities, hotspots, allAlerts, facilitiesOver3m, loading } = useDashboardData();
+  const { time: lastPassTime, source: lastPassSource } = kpiLastDataSource(facilities);
 
   return (
     <ErrorBoundary label="Dashboard">
@@ -24,15 +25,17 @@ export default function DashboardPage() {
         <header className="space-y-1">
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Analytics Dashboard</h1>
           <p className="text-sm text-[var(--color-text-muted)]">
-            Real-time thermal monitoring · Landsat 8 TIRS1 · Amsterdam waterways
+            Real-time thermal monitoring · Amsterdam waterways
           </p>
         </header>
 
         {/* KPI bar */}
         <KPIBar
           activeHotspots={kpiActiveHotspots(hotspots)}
-          facilitiesOverThreshold={kpiFacilitiesOverThreshold(facilities)}
+          facilitiesOverThreshold={facilitiesOver3m}
           worstDelta={kpiWorstDelta(facilities)}
+          lastPassTime={lastPassTime}
+          lastPassSource={lastPassSource}
           loading={loading}
         />
 
@@ -45,7 +48,7 @@ export default function DashboardPage() {
         {/* Row 2: hotspot correlation + alert feed */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <CorrelationPanel facilities={facilities} hotspots={hotspots} loading={loading} />
-          <AlertFeed alerts={alerts} loading={loading} />
+          <AlertFeed alerts={allAlerts} loading={loading} />
         </div>
 
         {/* Full-width facility table */}

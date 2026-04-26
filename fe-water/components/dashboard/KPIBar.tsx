@@ -37,10 +37,12 @@ type Props = {
   activeHotspots: number;
   facilitiesOverThreshold: number;
   worstDelta: number;
+  lastPassTime: string;
+  lastPassSource: string;
   loading: boolean;
 };
 
-export function KPIBar({ activeHotspots, facilitiesOverThreshold, worstDelta, loading }: Props) {
+export function KPIBar({ activeHotspots, facilitiesOverThreshold, worstDelta, lastPassTime, lastPassSource, loading }: Props) {
   if (loading) {
     return (
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -60,7 +62,7 @@ export function KPIBar({ activeHotspots, facilitiesOverThreshold, worstDelta, lo
       <KPICard
         label="Facilities over threshold"
         value={facilitiesOverThreshold}
-        sub="≥ 2°C above baseline"
+        sub="≥ 2°C above baseline · last 3 month"
         accent={facilitiesOverThreshold > 2 ? "critical" : facilitiesOverThreshold > 0 ? "warning" : "normal"}
       />
       <KPICard
@@ -70,9 +72,9 @@ export function KPIBar({ activeHotspots, facilitiesOverThreshold, worstDelta, lo
         accent={worstDelta >= 5 ? "critical" : worstDelta >= 2 ? "warning" : "normal"}
       />
       <KPICard
-        label="Last satellite pass"
-        value="10:42 UTC"
-        sub="Landsat 8 · Band 10 (TIRS1)"
+        label="Latest data pass"
+        value={lastPassTime}
+        sub={lastPassSource}
       />
     </div>
   );

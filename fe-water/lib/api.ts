@@ -57,7 +57,7 @@ import type {
   Facility,
   FacilityFilters,
   Hotspot,
-  SatelliteZone,
+  RwsSensor,
   SensorReading,
   TempReading,
   TempSeriesQuery,
@@ -68,11 +68,13 @@ const API_BASE =
     ? process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "")
     : "/data";
 
+const BACKEND_BASE =
+  process.env.NEXT_PUBLIC_BACKEND_URL && process.env.NEXT_PUBLIC_BACKEND_URL.length > 0
+    ? process.env.NEXT_PUBLIC_BACKEND_URL.replace(/\/$/, "")
+    : "http://localhost:8000";
+
 const ENDPOINTS = {
-  facilities: "/facilities.json",
-  hotspots: "/hotspots.json",
   sensors: "/sensors.json",
-  satelliteZones: "/satellite-zones.json",
   temperatureSeries: "/temperature-series.json",
   alerts: "/alerts.json",
 } as const;
@@ -111,22 +113,20 @@ function matchesAlert(a: Alert, filters?: AlertFilters): boolean {
   return true;
 }
 
-function rangeStart(range: TempSeriesQuery["range"]): number {
-  const now = Date.now();
+function rangeToMonths(range: TempSeriesQuery["range"]): number | null {
   switch (range) {
-    case "24h":
-      return now - 24 * 60 * 60 * 1000;
-    case "7d":
-      return now - 7 * 24 * 60 * 60 * 1000;
-    case "30d":
-      return now - 30 * 24 * 60 * 60 * 1000;
-    default:
-      return 0;
+    case "1m": return 1;
+    case "3m": return 3;
+    case "6m": return 6;
+    case "1y": return 12;
+    default: return null;
   }
 }
 
 export async function getFacilities(filters?: FacilityFilters): Promise<Facility[]> {
-  const all = await request<Facility[]>(ENDPOINTS.facilities);
+  const res = await fetch(`${BACKEND_BASE}/api/facilities`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Facilities request failed (${res.status})`);
+  const all: Facility[] = await res.json();
   return all.filter((f) => matchesFacility(f, filters));
 }
 
@@ -136,38 +136,110 @@ export async function getFacility(id: string): Promise<Facility | undefined> {
 }
 
 export async function getHotspots(): Promise<Hotspot[]> {
-  return request<Hotspot[]>(ENDPOINTS.hotspots);
+  const res = await fetch(`${BACKEND_BASE}/api/hotspots`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Hotspots request failed (${res.status})`);
+  return res.json();
 }
 
 export async function getSensors(): Promise<SensorReading[]> {
   return request<SensorReading[]>(ENDPOINTS.sensors);
 }
 
-/**
- * Satellite thermal analysis zones derived from Landsat 8/9 overpasses.
- * Matches analysis/app.py zone geometry + get_observation_dataframe() output.
- * BE will expose: GET /api/satellite-zones (or /api/satellite-zones?waterBody=IJ)
- */
-export async function getSatelliteZones(): Promise<SatelliteZone[]> {
-  return request<SatelliteZone[]>(ENDPOINTS.satelliteZones);
-}
+
 
 export async function getTemperatureSeries(
   query?: TempSeriesQuery,
 ): Promise<TempReading[]> {
-  const all = await request<TempReading[]>(ENDPOINTS.temperatureSeries);
-  const start = rangeStart(query?.range);
-  return all.filter((r) => {
-    if (query?.facilityId && r.facilityId !== query.facilityId) return false;
-    if (start && new Date(r.timestamp).getTime() < start) return false;
-    return true;
-  });
+  const params = new URLSearchParams();
+  if (query?.facilityId) params.set("facility_id", query.facilityId);
+  const months = rangeToMonths(query?.range);
+  if (months) params.set("months", String(months));
+  const url = `${BACKEND_BASE}/api/temperature-series${params.size ? "?" + params : ""}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Temperature series request failed (${res.status})`);
+  return res.json();
 }
 
 export async function getAlerts(filters?: AlertFilters): Promise<Alert[]> {
-  const all = await request<Alert[]>(ENDPOINTS.alerts);
+  const params = new URLSearchParams();
+  if (filters?.severity) params.set("severity", filters.severity);
+  if (filters?.facilityId) params.set("facility_id", filters.facilityId);
+  if (filters?.status) params.set("status", filters.status);
+  const url = `${BACKEND_BASE}/api/alerts${params.size ? "?" + params : ""}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    // Fall back to mock file if BE not yet available
+    const all = await request<Alert[]>(ENDPOINTS.alerts);
+    return all
+      .filter((a) => matchesAlert(a, filters))
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }
+  const all: Alert[] = await res.json();
   return all
     .filter((a) => matchesAlert(a, filters))
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+}
+
+type RwsMeasurement = {
+  locationCode?: string;
+  latestValue?: number | null;
+  dateTime?: string | null;
+  unitCode?: string;
+};
+
+type RwsGeoJsonFeature = {
+  type: "Feature";
+  geometry: { type: "Point"; coordinates: [number, number] };
+  properties: {
+    name?: string;
+    locationCode?: string;
+    measurements?: RwsMeasurement[];
+    [key: string]: unknown;
+  };
+};
+
+// ---------------------------------------------------------------------------
+// Backend layer endpoints — GeoJSON → typed arrays
+// These call the already-live /v1/layers/* endpoints on the BE.
+// ---------------------------------------------------------------------------
+
+type LayerFeature<P> = {
+  type: "Feature";
+  geometry: { type: "Point"; coordinates: [number, number] };
+  properties: P;
+};
+
+type LayerCollection<P> = { type: "FeatureCollection"; features: LayerFeature<P>[] };
+
+async function fetchLayer<P>(path: string): Promise<LayerFeature<P>[]> {
+  const res = await fetch(`${BACKEND_BASE}${path}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Layer request failed (${res.status}) for ${path}`);
+  const geojson: LayerCollection<P> = await res.json();
+  return geojson.features;
+}
+
+/** All WKP water sensors from the BE — no latest-value attached at this endpoint. */
+export async function getBackendSensors() {
+  return fetchLayer<{ id: string; name: string; organization?: string; country?: string }>("/v1/layers/sensors");
+}
+
+export async function getRwsSensors(): Promise<RwsSensor[]> {
+  const url = `${BACKEND_BASE}/v1/layers/rws/watertemperature`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`RWS layer request failed (${res.status})`);
+  const geojson = await res.json() as { features: RwsGeoJsonFeature[] };
+  return geojson.features.map((f, i) => {
+    const [lon, lat] = f.geometry.coordinates;
+    const p = f.properties;
+    const m = p.measurements?.[0];
+    return {
+      id: String(p.locationCode ?? i),
+      name: p.name ?? p.locationCode ?? `RWS-${i}`,
+      coords: { lat, lng: lon },
+      tempC: m?.latestValue ?? null,
+      unit: m?.unitCode === "oC" ? "°C" : (m?.unitCode ?? "°C"),
+      measuredAt: m?.dateTime ?? null,
+    };
+  });
 }
 

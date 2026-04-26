@@ -10,14 +10,12 @@ import { FacilityPanel } from "@/components/map/FacilityPanel";
 import { Skeleton, EmptyState } from "@/components/ui/Skeleton";
 import { THRESHOLDS } from "@/lib/thresholds";
 
-type SortKey = "name" | "avgRealTempC" | "avgPredictedTempC" | "delta" | "status";
+type SortKey = "name" | "outletTempC" | "baselineTempC" | "delta" | "status";
 type SortDir = "asc" | "desc";
 
-// Generate a synthetic sparkline from the facility's avg temps
 function sparkData(f: Facility): number[] {
-  // Produce a 10-point synthetic trend ending at avgRealTempC
-  const base = f.avgPredictedTempC;
-  const diff = f.avgRealTempC - base;
+  const base = f.baselineTempC ?? 0;
+  const diff = (f.outletTempC ?? base) - base;
   return Array.from({ length: 10 }, (_, i) => {
     const noise = (Math.sin(i * 2.1 + f.delta) * 0.3);
     return +(base + (diff * i) / 9 + noise).toFixed(2);
@@ -59,15 +57,21 @@ type Props = {
   loading: boolean;
 };
 
+const PAGE_SIZE = 15;
+
 export function FacilityTable({ facilities, hotspots, loading }: Props) {
   const [sortKey, setSortKey] = useState<SortKey>("delta");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [selected, setSelected] = useState<Facility | null>(null);
+  const [page, setPage] = useState(1);
 
   const sorted = useMemo(
     () => sortFacilities(facilities, sortKey, sortDir),
     [facilities, sortKey, sortDir],
   );
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const paginated = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   function handleSort(key: SortKey) {
     if (key === sortKey) {
@@ -75,6 +79,7 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
     } else {
       setSortKey(key);
       setSortDir("desc");
+      setPage(1);
     }
   }
 
@@ -102,21 +107,22 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
         ) : sorted.length === 0 ? (
           <EmptyState icon="facility" message="No facilities loaded" subMessage="Facility data will appear here once connected to the API" />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-[var(--color-border-subtle)]">
                   <Th col="name" label="Facility" />
                   <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Type</th>
-                  <Th col="avgRealTempC" label="Real °C (avg)" />
-                  <Th col="avgPredictedTempC" label="Predicted °C" />
+                  <Th col="outletTempC" label="Outlet °C" />
+                  <Th col="baselineTempC" label="Baseline °C" />
                   <Th col="delta" label="Δ °C" />
                   <Th col="status" label="Status" />
                   <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Trend</th>
                 </tr>
               </thead>
               <tbody>
-                {sorted.map((f) => {
+                {paginated.map((f) => {
                   const isSelected = selected?.id === f.id;
                   return (
                     <tr
@@ -131,8 +137,8 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
                     >
                       <td className="px-3 py-2.5 font-medium text-[var(--color-text-primary)]">{f.name}</td>
                       <td className="px-3 py-2.5 text-[11px] text-[var(--color-text-muted)]">{TYPE_LABEL[f.type]}</td>
-                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-primary)]">{f.avgRealTempC.toFixed(1)}</td>
-                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-muted)]">{f.avgPredictedTempC.toFixed(1)}</td>
+                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-primary)]">{f.outletTempC != null ? f.outletTempC.toFixed(1) : "—"}</td>
+                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-muted)]">{f.baselineTempC != null ? f.baselineTempC.toFixed(1) : "—"}</td>
                       <td className={[
                         "px-3 py-2.5 font-mono font-semibold",
                         f.delta >= THRESHOLDS.critical ? "text-[var(--color-status-critical)]"
@@ -155,7 +161,51 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between pt-2 text-xs text-[var(--color-text-muted)]">
+                <span>{sorted.length} facilities · page {page} of {totalPages}</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page === 1}
+                    className="rounded px-2 py-1 hover:bg-[var(--color-surface-elevated)] disabled:opacity-30"
+                  >{"‹"}</button>
+                  {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                    // Show pages around current: always show first, last, and ±2 around current
+                    const p = i + 1;
+                    return (
+                      <button
+                        key={p}
+                        onClick={() => setPage(p)}
+                        className={[
+                          "rounded px-2 py-1 min-w-[28px]",
+                          p === page
+                            ? "bg-[var(--color-accent)] text-white"
+                            : "hover:bg-[var(--color-surface-elevated)]",
+                        ].join(" ")}
+                      >{p}</button>
+                    );
+                  })}
+                  {totalPages > 7 && <span className="px-1">…</span>}
+                  {totalPages > 7 && (
+                    <button
+                      onClick={() => setPage(totalPages)}
+                      className={[
+                        "rounded px-2 py-1 min-w-[28px]",
+                        page === totalPages ? "bg-[var(--color-accent)] text-white" : "hover:bg-[var(--color-surface-elevated)]",
+                      ].join(" ")}
+                    >{totalPages}</button>
+                  )}
+                  <button
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={page === totalPages}
+                    className="rounded px-2 py-1 hover:bg-[var(--color-surface-elevated)] disabled:opacity-30"
+                  >{"›"}</button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 

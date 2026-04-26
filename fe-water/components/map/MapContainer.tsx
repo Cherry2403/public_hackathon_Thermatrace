@@ -1,7 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { MapContainer as LeafletMap, TileLayer } from "react-leaflet";
+import { MapContainer as LeafletMap, TileLayer, CircleMarker, Tooltip } from "react-leaflet";
 import { useState, useCallback } from "react";
 import type { Facility } from "@/lib/types";
 import { useMapData } from "./useMapData";
@@ -11,11 +11,12 @@ import {
   type LayerToggles,
 } from "./LayerControls";
 import { SensorLayer } from "./SensorLayer";
-import { SatelliteZoneLayer } from "./SatelliteZoneLayer";
+import { RwsSensorLayer } from "./RwsSensorLayer";
 import { SatelliteTileLayer } from "./SatelliteTileLayer";
 import { FacilityMarkers } from "./FacilityMarkers";
 import { HotspotOverlay } from "./HotspotOverlay";
 import { FlowArrows } from "./FlowArrows";
+import { SensorHotspotLayer } from "./SensorHotspotLayer";
 import { FacilityPanel } from "./FacilityPanel";
 import { AMSTERDAM_BOUNDS, AMSTERDAM_CENTER } from "./thermal-grid";
 
@@ -27,7 +28,7 @@ const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 export function MapContainer() {
-  const { facilities, hotspots, sensors, satelliteZones, loading, error } = useMapData();
+  const { facilities, hotspots, sensors, rwsSensors, backendSensors, loading, error } = useMapData();
   const [toggles, setToggles] = useState<LayerToggles>(DEFAULT_LAYERS);
   const [selected, setSelected] = useState<Facility | null>(null);
 
@@ -57,18 +58,29 @@ export function MapContainer() {
           subdomains={["a", "b", "c", "d"]}
         />
 
-        {/* Full-scene GEE raster tile layer — rendered first (base imagery) */}
-        {toggles.satelliteTiles && (
-          <SatelliteTileLayer source={toggles.satelliteTileSource} opacity={0.7} />
-        )}
-
-        {/* Satellite thermal zones — rendered above raster so circles are visible */}
-        {toggles.satelliteZones && satelliteZones.length > 0 && (
-          <SatelliteZoneLayer zones={satelliteZones} />
-        )}
+        {toggles.satelliteTiles && <SatelliteTileLayer key="landsat" opacity={0.7} />}
 
         {toggles.sensors && sensors.length > 0 && (
           <SensorLayer sensors={sensors} />
+        )}
+
+        {toggles.sensors && sensors.length > 0 && facilities.length > 0 && (
+          <SensorHotspotLayer sensors={sensors} facilities={facilities} />
+        )}
+
+        {toggles.wkpSensors && backendSensors.map((s) => (
+          <CircleMarker key={s.id} center={[s.lat, s.lng]} radius={4}
+            pathOptions={{ color: "#64748b", weight: 1, fillColor: "#64748b", fillOpacity: 0.5 }}>
+            <Tooltip direction="top" offset={[0, -6]} opacity={0.95}>
+              <div className="text-xs"><div className="font-semibold">{s.name}</div>
+              {s.organization && <div className="opacity-60">{s.organization}</div>}
+              <div className="opacity-40 text-[10px]">Historical — no live feed</div></div>
+            </Tooltip>
+          </CircleMarker>
+        ))}
+
+{toggles.rwsSensors && rwsSensors.length > 0 && (
+          <RwsSensorLayer sensors={rwsSensors} />
         )}
 
         {toggles.hotspots && <HotspotOverlay hotspots={hotspots} />}
@@ -166,7 +178,7 @@ function StatusOverlay({
 function Attribution() {
   return (
     <div className="pointer-events-auto px-3 pb-2 text-right text-[10px] text-[var(--color-text-muted)]">
-      &copy; OpenStreetMap · &copy; CARTO · Mock TIRS1 data
+      &copy; OpenStreetMap · &copy; CARTO · Landsat 8/9 TIRS · USGS
     </div>
   );
 }

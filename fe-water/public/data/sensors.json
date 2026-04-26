@@ -124,5 +124,455 @@
     "tempC": 18.1,
     "baseline": 17.1,
     "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-015",
+    "coords": { "lat": 52.3555, "lng": 4.9568 },
+    "name": "IJ Nieuwe Diep — AM3 Discharge",
+    "waterBody": "IJ river — Nieuwe Diep inlet",
+    "tempC": 23.1,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-016",
+    "coords": { "lat": 52.3090, "lng": 4.9502 },
+    "name": "Gaasperplas Drain — AMS17 Outlet",
+    "waterBody": "Gaasperplas — Zuidoost drainage canal",
+    "tempC": 22.1,
+    "baseline": 18.7,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-017",
+    "coords": { "lat": 52.4628, "lng": 4.6090 },
+    "name": "IJmuiden Harbour — Tata Discharge",
+    "waterBody": "Noordzeekanaal — IJmuiden port",
+    "tempC": 26.3,
+    "baseline": 17.0,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-018",
+    "coords": { "lat": 52.4042, "lng": 4.8290 },
+    "name": "Westhaven Channel — AMS01 Outlet",
+    "waterBody": "Noordzeekanaal — Westhaven",
+    "tempC": 20.2,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-019",
+    "coords": { "lat": 52.3648, "lng": 4.8872 },
+    "name": "Singel — Centraal",
+    "waterBody": "Singel canal",
+    "tempC": 17.6,
+    "baseline": 17.3,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-020",
+    "coords": { "lat": 52.3600, "lng": 4.8760 },
+    "name": "Keizersgracht Monitor",
+    "waterBody": "Keizersgracht",
+    "tempC": 17.4,
+    "baseline": 17.3,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-021",
+    "coords": { "lat": 52.3578, "lng": 4.8980 },
+    "name": "Herengracht Sensor",
+    "waterBody": "Herengracht",
+    "tempC": 17.7,
+    "baseline": 17.3,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-022",
+    "coords": { "lat": 52.3720, "lng": 4.9050 },
+    "name": "IJ — NDSM Wharf",
+    "waterBody": "IJ river — NDSM",
+    "tempC": 18.5,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-023",
+    "coords": { "lat": 52.3758, "lng": 4.9210 },
+    "name": "IJ — Central Station Quay",
+    "waterBody": "IJ river — Centraal",
+    "tempC": 19.0,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-024",
+    "coords": { "lat": 52.3640, "lng": 4.9440 },
+    "name": "Nieuwe Diep Inlet",
+    "waterBody": "Nieuwe Diep — Science Park",
+    "tempC": 22.1,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-025",
+    "coords": { "lat": 52.3488, "lng": 4.9180 },
+    "name": "Amstel — Carré Bridge",
+    "waterBody": "Amstel river — city",
+    "tempC": 18.0,
+    "baseline": 17.5,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-026",
+    "coords": { "lat": 52.3415, "lng": 4.9230 },
+    "name": "Amstel — Omval",
+    "waterBody": "Amstel river — Omval junction",
+    "tempC": 20.5,
+    "baseline": 17.5,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-027",
+    "coords": { "lat": 52.3192, "lng": 4.9350 },
+    "name": "Amstel — Bullewijk",
+    "waterBody": "Amstel — Bullewijk polder",
+    "tempC": 21.2,
+    "baseline": 17.5,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-028",
+    "coords": { "lat": 52.3058, "lng": 4.9490 },
+    "name": "Gaasperplas North",
+    "waterBody": "Gaasperplas lake",
+    "tempC": 22.8,
+    "baseline": 18.7,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-029",
+    "coords": { "lat": 52.3010, "lng": 4.9540 },
+    "name": "Gaasperplas South",
+    "waterBody": "Gaasperplas — south basin",
+    "tempC": 21.5,
+    "baseline": 18.7,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-030",
+    "coords": { "lat": 52.3270, "lng": 4.9610 },
+    "name": "Diemer Polder Canal",
+    "waterBody": "Diemer polder waterway",
+    "tempC": 18.2,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-031",
+    "coords": { "lat": 52.3900, "lng": 4.8460 },
+    "name": "IJ — Java Island",
+    "waterBody": "IJ river — Java eiland",
+    "tempC": 18.8,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-032",
+    "coords": { "lat": 52.3960, "lng": 4.8600 },
+    "name": "IJ — KNSM Island",
+    "waterBody": "IJ river — eastern docks",
+    "tempC": 19.2,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-033",
+    "coords": { "lat": 52.4010, "lng": 4.8720 },
+    "name": "IJ — IJburg Bridge",
+    "waterBody": "IJ river — IJburg approach",
+    "tempC": 17.8,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-034",
+    "coords": { "lat": 52.3522, "lng": 4.8680 },
+    "name": "Lijnbaansgracht",
+    "waterBody": "Lijnbaansgracht canal",
+    "tempC": 17.5,
+    "baseline": 17.3,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-035",
+    "coords": { "lat": 52.3505, "lng": 4.8820 },
+    "name": "Leidsegracht Monitor",
+    "waterBody": "Leidsegracht",
+    "tempC": 17.4,
+    "baseline": 17.3,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-036",
+    "coords": { "lat": 52.3540, "lng": 4.9120 },
+    "name": "Roeterseiland Canal",
+    "waterBody": "Roeterseiland waterway",
+    "tempC": 19.8,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-037",
+    "coords": { "lat": 52.3480, "lng": 4.9030 },
+    "name": "Stadhouderskade — Rijksmuseum",
+    "waterBody": "Singelgracht south",
+    "tempC": 17.6,
+    "baseline": 17.3,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-038",
+    "coords": { "lat": 52.3450, "lng": 4.8680 },
+    "name": "Nieuwe Meer Inlet",
+    "waterBody": "Nieuwe Meer lake — eastern inlet",
+    "tempC": 17.9,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-039",
+    "coords": { "lat": 52.3370, "lng": 4.8560 },
+    "name": "Nieuwe Meer South",
+    "waterBody": "Nieuwe Meer lake",
+    "tempC": 17.5,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-040",
+    "coords": { "lat": 52.3680, "lng": 4.8490 },
+    "name": "Haarlemmervaart",
+    "waterBody": "Haarlemmervaart canal",
+    "tempC": 17.8,
+    "baseline": 17.3,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-041",
+    "coords": { "lat": 52.3850, "lng": 4.8340 },
+    "name": "IJ — Houtmankade",
+    "waterBody": "IJ river — Houthaven",
+    "tempC": 18.3,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-042",
+    "coords": { "lat": 52.3940, "lng": 4.8180 },
+    "name": "IJ — Minervahaven",
+    "waterBody": "IJ river — Minervahaven",
+    "tempC": 18.6,
+    "baseline": 17.4,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-043",
+    "coords": { "lat": 52.4050, "lng": 4.8050 },
+    "name": "Noordzeekanaal — Coenhaven",
+    "waterBody": "Noordzeekanaal — Coenhaven",
+    "tempC": 19.4,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-044",
+    "coords": { "lat": 52.4120, "lng": 4.7860 },
+    "name": "Petroleumhaven Canal",
+    "waterBody": "Petroleumhaven",
+    "tempC": 18.7,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-045",
+    "coords": { "lat": 52.4200, "lng": 4.7720 },
+    "name": "Afrikahaven Sensor",
+    "waterBody": "Afrikahaven",
+    "tempC": 18.4,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-046",
+    "coords": { "lat": 52.4330, "lng": 4.7540 },
+    "name": "Hornhaven Canal",
+    "waterBody": "Hornhaven — Westpoort",
+    "tempC": 19.1,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-047",
+    "coords": { "lat": 52.4488, "lng": 4.7420 },
+    "name": "Noordzeekanaal — Houtveem",
+    "waterBody": "Noordzeekanaal — Houtveem reach",
+    "tempC": 18.9,
+    "baseline": 17.1,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-048",
+    "coords": { "lat": 52.3290, "lng": 4.8840 },
+    "name": "Ringvaart — Nieuwe Meer",
+    "waterBody": "Ringvaart — south Amsterdam",
+    "tempC": 17.6,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-049",
+    "coords": { "lat": 52.3190, "lng": 4.9060 },
+    "name": "Ringvaart — Amstelveen Bridge",
+    "waterBody": "Ringvaart — Amstelveen",
+    "tempC": 17.5,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-050",
+    "coords": { "lat": 52.3140, "lng": 4.9280 },
+    "name": "Ringvaart — Gaasperdam",
+    "waterBody": "Ringvaart — eastern arc",
+    "tempC": 17.7,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-051",
+    "coords": { "lat": 52.2848, "lng": 4.7612 },
+    "name": "Westeinderplassen North",
+    "waterBody": "Westeinderplassen — northern basin",
+    "tempC": 17.3,
+    "baseline": 16.9,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-052",
+    "coords": { "lat": 52.2720, "lng": 4.7508 },
+    "name": "Westeinderplassen Central",
+    "waterBody": "Westeinderplassen — central",
+    "tempC": 17.1,
+    "baseline": 16.9,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-053",
+    "coords": { "lat": 52.2615, "lng": 4.7390 },
+    "name": "Westeinderplassen South",
+    "waterBody": "Westeinderplassen — southern reach",
+    "tempC": 16.8,
+    "baseline": 16.9,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-054",
+    "coords": { "lat": 52.2660, "lng": 4.7680 },
+    "name": "Westeinderplassen East",
+    "waterBody": "Westeinderplassen — eastern inlet",
+    "tempC": 17.5,
+    "baseline": 16.9,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-055",
+    "coords": { "lat": 52.2590, "lng": 4.7210 },
+    "name": "Westeinderplassen West",
+    "waterBody": "Westeinderplassen — western shore",
+    "tempC": 16.7,
+    "baseline": 16.9,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-056",
+    "coords": { "lat": 52.2680, "lng": 4.7920 },
+    "name": "Aalsmeer Ringvaart",
+    "waterBody": "Ringvaart — Aalsmeer west",
+    "tempC": 18.0,
+    "baseline": 17.0,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-057",
+    "coords": { "lat": 52.2748, "lng": 4.8010 },
+    "name": "Aalsmeer — Uitweg canal",
+    "waterBody": "Uitweg canal — Aalsmeer",
+    "tempC": 17.6,
+    "baseline": 17.0,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-058",
+    "coords": { "lat": 52.2820, "lng": 4.8140 },
+    "name": "Aalsmeer — Bovenkerkervaart",
+    "waterBody": "Bovenkerkervaart",
+    "tempC": 19.4,
+    "baseline": 17.0,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-059",
+    "coords": { "lat": 52.2910, "lng": 4.8260 },
+    "name": "Aalsmeer — Amstelhoek",
+    "waterBody": "Amstel — Aalsmeer north",
+    "tempC": 18.8,
+    "baseline": 17.2,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-060",
+    "coords": { "lat": 52.2540, "lng": 4.7550 },
+    "name": "Kudelstaart Polder",
+    "waterBody": "Kudelstaart polder canal",
+    "tempC": 17.2,
+    "baseline": 16.8,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-061",
+    "coords": { "lat": 52.2480, "lng": 4.7840 },
+    "name": "Oosteinderweg Canal",
+    "waterBody": "Oostereiland waterway — Aalsmeer",
+    "tempC": 17.0,
+    "baseline": 16.8,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-062",
+    "coords": { "lat": 52.2950, "lng": 4.7760 },
+    "name": "Ringvaart — Amstelveen South",
+    "waterBody": "Ringvaart — Amstelveen south gate",
+    "tempC": 17.4,
+    "baseline": 17.1,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-063",
+    "coords": { "lat": 52.3040, "lng": 4.7580 },
+    "name": "Ringvaart — Schiphol East",
+    "waterBody": "Ringvaart — Schiphol approach",
+    "tempC": 17.8,
+    "baseline": 17.1,
+    "recordedAt": "2026-04-25T10:42:00Z"
+  },
+  {
+    "id": "sen-064",
+    "coords": { "lat": 52.3120, "lng": 4.7380 },
+    "name": "Schiphol Boezem",
+    "waterBody": "Schiphol boezem — polder drain",
+    "tempC": 17.3,
+    "baseline": 17.0,
+    "recordedAt": "2026-04-25T10:42:00Z"
   }
 ]

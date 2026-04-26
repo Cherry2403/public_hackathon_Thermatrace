@@ -13,6 +13,11 @@ def get_db():
         con.close()
 
 
+def get_db_fresh() -> duckdb.DuckDBPyConnection:
+    """Plain (non-generator) connection for use outside FastAPI dependency injection."""
+    return duckdb.connect(DB_PATH, read_only=True)
+
+
 def to_dicts(
     con: duckdb.DuckDBPyConnection, query: str, params: list = []
 ) -> list[dict]:
