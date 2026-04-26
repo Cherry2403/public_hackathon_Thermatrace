@@ -46,7 +46,7 @@ export default function Solution() {
 
             {/* Content */}
             <div className="max-w-4xl mx-auto relative z-10">
-                <h2 className="text-4xl font-bold mb-4 italic font-serif text-blue-950">Our Solution</h2>
+                <h2 className="text-4xl font-bold mb-4 italic font-fomo mt-5 text-[var(--color-text-secondary)]">Our Solution</h2>
                 <p className="text-lg text-gray-200 mb-8">
                     We provide a satellite-powered water intelligence system that detects and predicts thermal anomalies in water bodies using Landsat thermal data and AI-based analysis.
                 </p>
@@ -54,7 +54,7 @@ export default function Solution() {
                     Our platform transforms raw satellite imagery into actionable insights for monitoring water temperature, identifying pollution hotspots, and ensuring environmental compliance.
                 </p>
 
-                <h3 className="text-2xl font-semibold mb-6 italic font-serif text-blue-950">What You Get</h3>
+                <h3 className="text-2xl font-semibold mb-6 italic font-fomo text-[var(--color-text-secondary)]">What You Get</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="p-6 bg-gradient-to-br from-blue-900/40 to-blue-950/40 rounded-lg border border-blue-500/30 backdrop-blur-sm hover:border-blue-500/60 transition-colors">
                         <h4 className="font-semibold text-lg mb-2 text-blue-200">Real-Time Visibility</h4>

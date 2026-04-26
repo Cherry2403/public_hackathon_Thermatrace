@@ -105,6 +105,20 @@ body {
 
 @keyframes sc-wf { 0%,100%{opacity:.65} 50%{opacity:.95} }
 
+/* ── SATELLITE PASS ANIMATION (Hero) ── */
+@keyframes satellite-spin {
+  from { transform: rotate(45deg); }
+  to   { transform: rotate(90deg); }
+}
+
+@keyframes satellite-pass {
+  0%   { transform: translateX(40vw) translateY(-200px); }
+  25%  { transform: translateX(55vw)   translateY(-50px); }
+  50%  { transform: translateX(80vw)   translateY(0px); }
+  75%  { transform: translateX(105vw)   translateY(18px); }
+  100% { transform: translateX(calc(100vw + 160px)) translateY(0px); }
+}
+
 /* ── NETHERLANDS MAP KEYFRAMES (Hero) ── */
 
 @keyframes map-hotspot-ring {
