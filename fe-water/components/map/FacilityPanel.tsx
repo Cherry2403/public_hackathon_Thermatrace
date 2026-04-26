@@ -42,9 +42,9 @@ export function FacilityPanel({ facility, hotspots, onClose, inline = false }: P
       className={[
         inline
           ? "relative w-[360px] max-w-[calc(100vw-2rem)]"
-          : "absolute right-4 bottom-4 w-[360px] max-w-[calc(100vw-2rem)]",
-        "rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)]/95 shadow-2xl backdrop-blur-md",
-        "flex flex-col max-h-[75vh]",
+          : "absolute bottom-0 right-0 sm:bottom-4 sm:right-4 w-full sm:w-[360px]",
+        "rounded-t-xl sm:rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)]/95 shadow-2xl backdrop-blur-md",
+        "flex flex-col max-h-[80vh] sm:max-h-[75vh]",
         "transition-all duration-300",
         open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0 select-none",
       ].join(" ")}

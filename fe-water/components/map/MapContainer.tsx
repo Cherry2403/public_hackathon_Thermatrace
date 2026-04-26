@@ -105,7 +105,7 @@ export function MapContainer() {
       </LeafletMap>
 
       <div className="pointer-events-none absolute inset-0 flex flex-col" style={{ zIndex: 900 }}>
-        <div className="flex flex-1 items-start justify-between gap-4 p-4">
+        <div className="flex flex-1 items-start justify-between gap-2 p-3 sm:gap-4 sm:p-4">
           <LayerControls toggles={toggles} onChange={setToggles} />
 
           <div className="flex flex-col items-end gap-3">
