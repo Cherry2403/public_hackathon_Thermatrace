@@ -113,17 +113,13 @@ function matchesAlert(a: Alert, filters?: AlertFilters): boolean {
   return true;
 }
 
-function rangeStart(range: TempSeriesQuery["range"]): number {
-  const now = Date.now();
+function rangeToMonths(range: TempSeriesQuery["range"]): number | null {
   switch (range) {
-    case "24h":
-      return now - 24 * 60 * 60 * 1000;
-    case "7d":
-      return now - 7 * 24 * 60 * 60 * 1000;
-    case "30d":
-      return now - 30 * 24 * 60 * 60 * 1000;
-    default:
-      return 0;
+    case "1m": return 1;
+    case "3m": return 3;
+    case "6m": return 6;
+    case "1y": return 12;
+    default: return null;
   }
 }
 
@@ -154,17 +150,31 @@ export async function getSensors(): Promise<SensorReading[]> {
 export async function getTemperatureSeries(
   query?: TempSeriesQuery,
 ): Promise<TempReading[]> {
-  const all = await request<TempReading[]>(ENDPOINTS.temperatureSeries);
-  const start = rangeStart(query?.range);
-  return all.filter((r) => {
-    if (query?.facilityId && r.facilityId !== query.facilityId) return false;
-    if (start && new Date(r.timestamp).getTime() < start) return false;
-    return true;
-  });
+  const params = new URLSearchParams();
+  if (query?.facilityId) params.set("facility_id", query.facilityId);
+  const months = rangeToMonths(query?.range);
+  if (months) params.set("months", String(months));
+  const url = `${BACKEND_BASE}/api/temperature-series${params.size ? "?" + params : ""}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Temperature series request failed (${res.status})`);
+  return res.json();
 }
 
 export async function getAlerts(filters?: AlertFilters): Promise<Alert[]> {
-  const all = await request<Alert[]>(ENDPOINTS.alerts);
+  const params = new URLSearchParams();
+  if (filters?.severity) params.set("severity", filters.severity);
+  if (filters?.facilityId) params.set("facility_id", filters.facilityId);
+  if (filters?.status) params.set("status", filters.status);
+  const url = `${BACKEND_BASE}/api/alerts${params.size ? "?" + params : ""}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    // Fall back to mock file if BE not yet available
+    const all = await request<Alert[]>(ENDPOINTS.alerts);
+    return all
+      .filter((a) => matchesAlert(a, filters))
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }
+  const all: Alert[] = await res.json();
   return all
     .filter((a) => matchesAlert(a, filters))
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());

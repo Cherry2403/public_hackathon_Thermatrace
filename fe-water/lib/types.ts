@@ -64,7 +64,7 @@ export type Alert = {
 };
 
 
-export type TimeRange = "24h" | "7d" | "30d";
+export type TimeRange = "1m" | "3m" | "6m" | "1y";
 
 export type FacilityFilters = {
   status?: Status;

@@ -1,35 +1,44 @@
 "use client";
 
-import { CircleMarker, Tooltip } from "react-leaflet";
+import { Marker, Tooltip } from "react-leaflet";
+import L from "leaflet";
+import { useMemo } from "react";
 import type { SensorReading } from "@/lib/types";
 
-// Thresholds
-const HOT_DELTA = 4.0;    // °C above baseline → hotspot (red glow)
-const WARM_DELTA = 2.0;   // °C above baseline → warning (amber)
-
-type Props = {
-  sensors: SensorReading[];
-};
+const HOT_DELTA  = 4.0;
+const WARM_DELTA = 2.0;
 
 function sensorColor(delta: number): string {
-  if (delta >= HOT_DELTA) return "#ef4444";   // red   — critical
-  if (delta >= WARM_DELTA) return "#f59e0b";  // amber — warning
-  if (delta >= 0.5) return "#34d399";         // green — slightly elevated
-  return "#60a5fa";                           // blue  — baseline / cool
-}
-
-function sensorRadius(delta: number): number {
-  if (delta >= HOT_DELTA) return 10;
-  if (delta >= WARM_DELTA) return 8;
-  return 6;
+  if (delta >= HOT_DELTA)  return "#ef4444";
+  if (delta >= WARM_DELTA) return "#f59e0b";
+  if (delta >= 0.5)        return "#34d399";
+  return "#60a5fa";
 }
 
 function deltaLabel(delta: number): string {
-  if (delta >= HOT_DELTA) return "🔴 Critical";
+  if (delta >= HOT_DELTA)  return "🔴 Critical";
   if (delta >= WARM_DELTA) return "🟠 Elevated";
-  if (delta >= 0.5) return "🟢 Slightly warm";
+  if (delta >= 0.5)        return "🟢 Slightly warm";
   return "🔵 Normal";
 }
+
+/** Equilateral upward-pointing triangle SVG icon */
+function triangleIcon(color: string, hot: boolean): L.DivIcon {
+  const s = hot ? 13 : 10; // overall bounding size px
+  const svg = `<svg width="${s}" height="${s}" viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="5,0.5 9.5,9.5 0.5,9.5"
+      fill="${color}" fill-opacity="${hot ? 0.95 : 0.82}"
+      stroke="${color}" stroke-width="${hot ? 1.2 : 0.8}"/>
+  </svg>`;
+  return L.divIcon({
+    className: "our-sensor-icon",
+    html: svg,
+    iconSize:   [s, s],
+    iconAnchor: [s / 2, s / 2],
+  });
+}
+
+type Props = { sensors: SensorReading[] };
 
 export function SensorLayer({ sensors }: Props) {
   return (
@@ -37,23 +46,13 @@ export function SensorLayer({ sensors }: Props) {
       {sensors.map((s) => {
         const delta = s.tempC - s.baseline;
         const color = sensorColor(delta);
-        const r = sensorRadius(delta);
-        const isHot = delta >= HOT_DELTA;
+        const hot   = delta >= HOT_DELTA;
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        const icon  = useMemo(() => triangleIcon(color, hot), [color, hot]);
 
         return (
-          <CircleMarker
-            key={s.id}
-            center={[s.coords.lat, s.coords.lng]}
-            radius={r}
-            pathOptions={{
-              color: color,
-              weight: isHot ? 2.5 : 1.5,
-              opacity: 1,
-              fillColor: color,
-              fillOpacity: isHot ? 0.9 : 0.75,
-            }}
-          >
-            <Tooltip direction="top" offset={[0, -r - 2]} opacity={0.97}>
+          <Marker key={s.id} position={[s.coords.lat, s.coords.lng]} icon={icon}>
+            <Tooltip direction="top" offset={[0, -8]} opacity={0.97}>
               <div className="text-xs min-w-[160px]">
                 <div className="font-semibold text-sm">{s.name}</div>
                 {s.waterBody && (
@@ -76,7 +75,7 @@ export function SensorLayer({ sensors }: Props) {
                 <div className="mt-1 text-[10px]">{deltaLabel(delta)}</div>
               </div>
             </Tooltip>
-          </CircleMarker>
+          </Marker>
         );
       })}
     </>

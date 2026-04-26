@@ -9,4 +9,6 @@ export const TOOLTIP_STYLE = {
     fontSize: 12,
   },
   labelStyle: { color: "#9ca3af" },
+  itemStyle: { color: "#f9fafb" },
+  cursor: { fill: "rgba(255,255,255,0.05)" },
 } as const;

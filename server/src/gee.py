@@ -174,6 +174,48 @@ def _extract_temps(
     )
 
 
+def get_landsat_temp_series(
+    lat: float,
+    lon: float,
+    lookback_days: int = 365,
+    max_scenes: int = 30,
+) -> list[LandsatTemps]:
+    """
+    Return all valid Landsat temperature readings at (lat, lon) over the lookback window.
+    Sorted oldest-first. Used for temperature history charts.
+    """
+    _ensure_init()
+
+    site = ee.Geometry.Point([lon, lat])
+    outlet_buffer = site.buffer(_OUTLET_RADIUS_M)
+    background_buffer = site.buffer(_BACKGROUND_OUTER_M).difference(site.buffer(_BACKGROUND_INNER_M))
+
+    end_date = datetime.now(tz=timezone.utc)
+    start_date = end_date - timedelta(days=lookback_days)
+
+    landsat = (
+        ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
+        .merge(ee.ImageCollection("LANDSAT/LC09/C02/T1_L2"))
+        .filterBounds(outlet_buffer)
+        .filterDate(start_date.strftime("%Y-%m-%d"), end_date.strftime("%Y-%m-%d"))
+        .filter(ee.Filter.lt("CLOUD_COVER", _MAX_CLOUD_PCT))
+        .map(prepare_landsat_image)
+        .sort("system:time_start", True)  # oldest first
+    )
+
+    scene_list = landsat.toList(max_scenes)
+    count = min(scene_list.size().getInfo(), max_scenes)
+
+    results: list[LandsatTemps] = []
+    for i in range(count):
+        img = ee.Image(scene_list.get(i))
+        result = _extract_temps(img, outlet_buffer, background_buffer)
+        if result is not None:
+            results.append(result)
+
+    return results
+
+
 class RegionHotspot(TypedDict):
     id: str
     lat: float

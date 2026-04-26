@@ -52,10 +52,13 @@ export function LayerControls({ toggles, onChange }: Props) {
           />
           {toggles.sensors && (
             <div className="ml-2 mt-1 space-y-0.5 text-[11px] text-[var(--color-text-muted)]">
-              <LegendDot color="#60a5fa" label="Normal (baseline)" />
-              <LegendDot color="#34d399" label="Slightly warm (+0.5°C)" />
-              <LegendDot color="#f59e0b" label="Elevated (+2°C)" />
-              <LegendDot color="#ef4444" label="Critical hotspot (+4°C)" />
+              <LegendShape shape="triangle" color="#60a5fa" label="Normal (baseline)" />
+              <LegendShape shape="triangle" color="#34d399" label="Slightly warm (+0.5°C)" />
+              <LegendShape shape="triangle" color="#f59e0b" label="Elevated (+2°C)" />
+              <LegendShape shape="triangle" color="#ef4444" label="Critical hotspot (+4°C)" />
+              <div className="mt-1 border-t border-[var(--color-border-subtle)] pt-1">
+                <LegendShape shape="line" color="#22d3ee" label="Sensor blame arrow → facility" />
+              </div>
             </div>
           )}
           <Toggle
@@ -67,11 +70,11 @@ export function LayerControls({ toggles, onChange }: Props) {
           />
           {toggles.rwsSensors && (
             <div className="ml-2 mt-1 space-y-0.5 text-[11px] text-[var(--color-text-muted)]">
-              <LegendDot color="#60a5fa" label="Cold (< 15°C)" />
-              <LegendDot color="#34d399" label="Cool (15–20°C)" />
-              <LegendDot color="#f59e0b" label="Warm (20–25°C)" />
-              <LegendDot color="#ef4444" label="Hot (≥ 25°C)" />
-              <LegendDot color="#94a3b8" label="No reading" />
+              <LegendShape shape="square" color="#60a5fa" label="Cold (< 15°C)" />
+              <LegendShape shape="square" color="#34d399" label="Cool (15–20°C)" />
+              <LegendShape shape="square" color="#f59e0b" label="Warm (20–25°C)" />
+              <LegendShape shape="square" color="#ef4444" label="Hot (≥ 25°C)" />
+              <LegendShape shape="square" color="#94a3b8" label="No reading" />
             </div>
           )}
           <Toggle
@@ -144,6 +147,29 @@ function LegendDot({ color, label }: { color: string; label: string }) {
         className="inline-block h-2 w-2 flex-none rounded-full"
         style={{ background: color }}
       />
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function LegendShape({ shape, color, label }: { shape: "triangle" | "square" | "line"; color: string; label: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      {shape === "triangle" && (
+        <svg width="9" height="9" viewBox="0 0 10 10" className="flex-none">
+          <polygon points="5,0.5 9.5,9.5 0.5,9.5" fill={color} fillOpacity={0.9} />
+        </svg>
+      )}
+      {shape === "square" && (
+        <svg width="9" height="9" viewBox="0 0 9 9" className="flex-none">
+          <rect x="0.5" y="0.5" width="8" height="8" rx="1" fill={color} fillOpacity={0.85} />
+        </svg>
+      )}
+      {shape === "line" && (
+        <svg width="14" height="9" viewBox="0 0 14 9" className="flex-none">
+          <line x1="0" y1="4.5" x2="14" y2="4.5" stroke={color} strokeWidth="1.5" strokeDasharray="4 3" />
+        </svg>
+      )}
       <span>{label}</span>
     </div>
   );

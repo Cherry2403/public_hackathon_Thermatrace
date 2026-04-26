@@ -2,9 +2,12 @@
 
 // CorrelationPanel — hotspots → suspected facility with confidence %
 
+import { useState, useMemo } from "react";
 import type { Hotspot, Facility } from "@/lib/types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Skeleton, EmptyState } from "@/components/ui/Skeleton";
+
+const PAGE_SIZE = 5;
 
 type Props = {
   hotspots: Hotspot[];
@@ -14,6 +17,13 @@ type Props = {
 
 export function CorrelationPanel({ hotspots, facilities, loading }: Props) {
   const facilityMap = new Map(facilities.map((f) => [f.id, f]));
+  const [page, setPage] = useState(1);
+  const sorted = useMemo(
+    () => [...hotspots].sort((a, b) => b.delta - a.delta),
+    [hotspots],
+  );
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const paginated = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
@@ -28,8 +38,9 @@ export function CorrelationPanel({ hotspots, facilities, loading }: Props) {
       ) : hotspots.length === 0 ? (
         <EmptyState icon="map" message="No hotspots detected" subMessage="Correlation will appear when thermal anomalies are found" />
       ) : (
+        <>
         <ul className="space-y-2">
-          {hotspots.map((h) => {
+          {paginated.map((h) => {
             const suspected = h.suspectedFacilityIds
               .map((id) => facilityMap.get(id))
               .filter(Boolean) as Facility[];
@@ -72,6 +83,30 @@ export function CorrelationPanel({ hotspots, facilities, loading }: Props) {
             );
           })}
         </ul>
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <span className="text-[11px] text-[var(--color-text-muted)]">
+              Page {page} of {totalPages}
+            </span>
+            <div className="flex gap-1">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="rounded px-2 py-0.5 text-xs font-medium transition-colors disabled:opacity-40 hover:bg-[var(--color-border-subtle)]"
+              >
+                ‹ Prev
+              </button>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="rounded px-2 py-0.5 text-xs font-medium transition-colors disabled:opacity-40 hover:bg-[var(--color-border-subtle)]"
+              >
+                Next ›
+              </button>
+            </div>
+          </div>
+        )}
+        </>
       )}
     </div>
   );

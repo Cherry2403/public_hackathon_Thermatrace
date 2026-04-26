@@ -17,7 +17,7 @@ import type { TimeRange, TempReading, Facility } from "@/lib/types";
 import { SkeletonChart, EmptyState } from "@/components/ui/Skeleton";
 import { TOOLTIP_STYLE } from "./chartConfig";
 
-const RANGES: TimeRange[] = ["24h", "7d", "30d"];
+const RANGES: TimeRange[] = ["1m", "3m", "6m", "1y"];
 
 function fmt(ts: string): string {
   const d = new Date(ts);
@@ -42,7 +42,7 @@ function aggregate(readings: TempReading[]): { date: string; predicted: number; 
 }
 
 export function TempComparisonChart() {
-  const [range, setRange] = useState<TimeRange>("7d");
+  const [range, setRange] = useState<TimeRange>("3m");
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [facilityId, setFacilityId] = useState("all");
   const [data, setData] = useState<ReturnType<typeof aggregate>>([]);

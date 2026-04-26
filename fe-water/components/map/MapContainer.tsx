@@ -16,6 +16,7 @@ import { SatelliteTileLayer } from "./SatelliteTileLayer";
 import { FacilityMarkers } from "./FacilityMarkers";
 import { HotspotOverlay } from "./HotspotOverlay";
 import { FlowArrows } from "./FlowArrows";
+import { SensorHotspotLayer } from "./SensorHotspotLayer";
 import { FacilityPanel } from "./FacilityPanel";
 import { AMSTERDAM_BOUNDS, AMSTERDAM_CENTER } from "./thermal-grid";
 
@@ -61,6 +62,10 @@ export function MapContainer() {
 
         {toggles.sensors && sensors.length > 0 && (
           <SensorLayer sensors={sensors} />
+        )}
+
+        {toggles.sensors && sensors.length > 0 && facilities.length > 0 && (
+          <SensorHotspotLayer sensors={sensors} facilities={facilities} />
         )}
 
         {toggles.wkpSensors && backendSensors.map((s) => (

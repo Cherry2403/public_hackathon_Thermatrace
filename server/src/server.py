@@ -4,6 +4,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import duckdb
@@ -12,7 +13,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from db import apply_pagination, get_db, get_db_fresh, to_dicts
-from gee import get_landsat_temps, scan_region_hotspots
+from gee import get_landsat_temps, get_landsat_temp_series, scan_region_hotspots
 from layer import router as layer_router
 
 from dotenv import load_dotenv
@@ -92,6 +93,61 @@ def _build_facilities(db: duckdb.DuckDBPyConnection) -> list[dict]:
     return facilities
 
 
+_TEMP_SERIES_LOOKBACK_DAYS = int(os.getenv("TEMP_SERIES_LOOKBACK_DAYS", str(365)))
+
+
+def _build_temp_series(db: duckdb.DuckDBPyConnection) -> list[dict]:
+    dc_rows = to_dicts(db, "SELECT id, name, lat, lon FROM datacenters ORDER BY name")
+    series: list[dict] = []
+
+    def fetch_one(row: dict) -> list[dict]:
+        try:
+            readings = get_landsat_temp_series(row["lat"], row["lon"], lookback_days=_TEMP_SERIES_LOOKBACK_DAYS)
+        except Exception:
+            readings = []
+        return [
+            {
+                "timestamp": r["observedAt"] + "T00:00:00Z",
+                "facilityId": str(row["id"]),
+                "facilityName": row["name"],
+                "predicted": r["baselineTempC"],
+                "actual": r["outletTempC"],
+            }
+            for r in readings
+        ]
+
+    with ThreadPoolExecutor(max_workers=_GEE_WORKERS) as pool:
+        futures = [pool.submit(fetch_one, row) for row in dc_rows]
+        for fut in as_completed(futures):
+            series.extend(fut.result())
+
+    series.sort(key=lambda r: (r["timestamp"], r["facilityId"]))
+    return series
+
+
+def _build_alerts(facilities: list[dict]) -> list[dict]:
+    """Derive alert records from facility thermal deltas."""
+    alerts: list[dict] = []
+    for f in facilities:
+        delta = f.get("delta", 0.0)
+        status = f.get("status", "normal")
+        if status == "normal":
+            continue
+        severity = "critical" if status == "critical" else "warning"
+        alerts.append({
+            "id": f"alert-{f['id']}",
+            "timestamp": f.get("dataSource", "").split(" · ")[-1] or datetime.now(tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "facilityId": f["id"],
+            "facilityName": f["name"],
+            "delta": round(delta, 2),
+            "status": "ongoing",
+            "severity": severity,
+            "message": f"Thermal plume Δ {delta:.1f} °C detected near {f['name']}.",
+        })
+    alerts.sort(key=lambda a: a["delta"], reverse=True)
+    return alerts
+
+
 _HOTSPOT_MIN_DELTA = 1.4
 _HOTSPOT_BASE_RADIUS_M = 300
 _HOTSPOT_RADIUS_SCALE = 100
@@ -153,6 +209,7 @@ class _Cache:
         self._lock = threading.Lock()
         self.facilities: list[dict] = []
         self.hotspots: list[dict] = []
+        self.temp_series: list[dict] = []
         self.computed_at: float = 0.0
         self.refreshing: bool = False
         # Set once the first successful fill completes — requests block on this
@@ -161,10 +218,11 @@ class _Cache:
     def stale(self) -> bool:
         return (time.time() - self.computed_at) > _CACHE_TTL
 
-    def update(self, facilities: list[dict], hotspots: list[dict]) -> None:
+    def update(self, facilities: list[dict], hotspots: list[dict], temp_series: list[dict]) -> None:
         with self._lock:
             self.facilities = facilities
             self.hotspots = hotspots
+            self.temp_series = temp_series
             self.computed_at = time.time()
             self.refreshing = False
             self.ready.set()  # unblocks any waiting requests
@@ -174,7 +232,7 @@ _cache = _Cache()
 
 
 def _refresh_cache() -> None:
-    """Compute facilities + hotspots and store in cache. Runs in background thread."""
+    """Compute facilities + hotspots + temp series and store in cache. Runs in background thread."""
     if _cache.refreshing:
         return
     _cache.refreshing = True
@@ -182,7 +240,8 @@ def _refresh_cache() -> None:
         db = get_db_fresh()
         facilities = _build_facilities(db)
         hotspots = _build_hotspots(db)
-        _cache.update(facilities, hotspots)
+        temp_series = _build_temp_series(db)
+        _cache.update(facilities, hotspots, temp_series)
     except Exception:
         _cache.refreshing = False
         _cache.ready.set()  # unblock waiting requests even on error (returns empty)
@@ -227,6 +286,40 @@ def get_hotspots():
     """Returns cached hotspots. Blocks until first fill completes."""
     _cache.ready.wait()
     return _cache.hotspots
+
+
+@app.get("/api/alerts")
+def get_alerts(
+    severity: Optional[str] = Query(None, description="Filter: warning | critical"),
+    facility_id: Optional[str] = Query(None, description="Filter by facility id"),
+    status: Optional[str] = Query(None, description="Filter: ongoing | resolved"),
+):
+    """Returns derived alerts from cached facility data. Blocks until first fill."""
+    _cache.ready.wait()
+    alerts = _build_alerts(_cache.facilities)
+    if severity:
+        alerts = [a for a in alerts if a["severity"] == severity]
+    if facility_id:
+        alerts = [a for a in alerts if a["facilityId"] == facility_id]
+    if status:
+        alerts = [a for a in alerts if a["status"] == status]
+    return alerts
+
+
+@app.get("/api/temperature-series")
+def get_temperature_series(
+    facility_id: Optional[str] = Query(None, description="Filter by facility UUID"),
+    months: int = Query(6, ge=1, le=24, description="Lookback in months"),
+):
+    """Returns cached Landsat temperature series (all scenes). Blocks until first fill."""
+    _cache.ready.wait()
+    series = _cache.temp_series
+    if facility_id:
+        series = [r for r in series if r["facilityId"] == facility_id]
+    if months < 12:
+        cutoff_ts = (datetime.now(tz=timezone.utc) - timedelta(days=months * 30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        series = [r for r in series if r["timestamp"] >= cutoff_ts]
+    return series
 
 
 @app.get("/api/cache-status")

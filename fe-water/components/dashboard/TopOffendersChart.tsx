@@ -38,7 +38,7 @@ export function TopOffendersChart({ facilities, loading }: Props) {
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-5">
       <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
-        Top Offenders — Δ Temperature
+        Facilities over threshold — Δ Temperature
       </h2>
 
       {loading ? (
