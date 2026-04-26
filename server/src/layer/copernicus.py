@@ -53,12 +53,12 @@ def _get_connection() -> openeo.Connection:
 
 
 def _tile_to_bbox(x: int, y: int, z: int) -> list[float]:
-    n = math.pi - (2 * math.pi * y) / (2 ** z)
+    n = math.pi - (2 * math.pi * y) / (2**z)
     return [
-        (x / (2 ** z)) * 360 - 180,
+        (x / (2**z)) * 360 - 180,
         math.degrees(math.atan(math.sinh(n))),
-        ((x + 1) / (2 ** z)) * 360 - 180,
-        math.degrees(math.atan(math.sinh(math.pi - (2 * math.pi * (y + 1)) / (2 ** z)))),
+        ((x + 1) / (2**z)) * 360 - 180,
+        math.degrees(math.atan(math.sinh(math.pi - (2 * math.pi * (y + 1)) / (2**z)))),
     ]
 
 
@@ -73,20 +73,24 @@ def layer_copernicus(z: int, x: int, y: int):
             json={
                 "input": {
                     "bounds": {"bbox": bbox},
-                    "data": [{
-                        "type": "sentinel-3-slstr",
-                        "dataFilter": {
-                            "timeRange": {
-                                "from": "2026-03-01T00:00:00Z",
-                                "to": "2026-04-15T23:59:59Z",
-                            }
-                        },
-                    }],
+                    "data": [
+                        {
+                            "type": "sentinel-3-slstr",
+                            "dataFilter": {
+                                "timeRange": {
+                                    "from": "2026-03-01T00:00:00Z",
+                                    "to": "2026-04-15T23:59:59Z",
+                                }
+                            },
+                        }
+                    ],
                 },
                 "output": {
                     "width": 256,
                     "height": 256,
-                    "responses": [{"identifier": "default", "format": {"type": "image/png"}}],
+                    "responses": [
+                        {"identifier": "default", "format": {"type": "image/png"}}
+                    ],
                 },
                 "evalscript": THERMAL_EVALSCRIPT,
             },

@@ -6,7 +6,9 @@ from pyproj import Transformer
 
 router = APIRouter(prefix="/v1/layers")
 
-RWS_URL = "https://waterinfo.rws.nl/api/point/latestmeasurement?parameterId=watertemperatuur"
+RWS_URL = (
+    "https://waterinfo.rws.nl/api/point/latestmeasurement?parameterId=watertemperatuur"
+)
 
 _transformer = Transformer.from_crs("EPSG:25831", "EPSG:4326", always_xy=True)
 _cache: dict = {"data": None, "expires_at": 0.0}

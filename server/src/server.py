@@ -109,7 +109,9 @@ def list_datacenters(
 
 @app.get("/v1/sensor")
 def list_sensors(
-    linked: Optional[str] = Query(None, description="Datacenter UUID to find nearby sensors"),
+    linked: Optional[str] = Query(
+        None, description="Datacenter UUID to find nearby sensors"
+    ),
     r: float = Query(1000, ge=0, description="Radius in meters (used with linked)"),
     page: Optional[int] = Query(None, ge=1),
     page_size: int = Query(100, ge=1, le=1000),
@@ -153,7 +155,9 @@ def get_sensor_data(
     sensor_uuid: str,
     page: Optional[int] = Query(None, ge=1),
     page_size: int = Query(100, ge=1, le=10000),
-    beg: Optional[int] = Query(None, description="Start of time range as unix timestamp"),
+    beg: Optional[int] = Query(
+        None, description="Start of time range as unix timestamp"
+    ),
     end: Optional[int] = Query(None, description="End of time range as unix timestamp"),
     db: duckdb.DuckDBPyConnection = Depends(get_db),
 ):

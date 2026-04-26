@@ -13,7 +13,9 @@ def get_db():
         con.close()
 
 
-def to_dicts(con: duckdb.DuckDBPyConnection, query: str, params: list = []) -> list[dict]:
+def to_dicts(
+    con: duckdb.DuckDBPyConnection, query: str, params: list = []
+) -> list[dict]:
     result = con.execute(query, params)
     cols = [d[0] for d in result.description]
     return [dict(zip(cols, row)) for row in result.fetchall()]

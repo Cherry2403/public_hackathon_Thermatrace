@@ -33,7 +33,7 @@ def parse_location_file(filepath):
             continue
 
         pre_lines = lines[:bedrijf_idx]
-        post_lines = lines[bedrijf_idx + 1:]
+        post_lines = lines[bedrijf_idx + 1 :]
 
         # If 2+ lines before "Bedrijf:", first is the city header
         if len(pre_lines) >= 2:
@@ -55,12 +55,14 @@ def parse_location_file(filepath):
             elif street is None:
                 street = line
 
-        entries.append({
-            "city": current_city or "",
-            "name": name,
-            "street": street or "",
-            "postal_city": postal_city or "",
-        })
+        entries.append(
+            {
+                "city": current_city or "",
+                "name": name,
+                "street": street or "",
+                "postal_city": postal_city or "",
+            }
+        )
 
     return entries
 
@@ -111,7 +113,9 @@ def geocode_osm(query):
         if r.ok:
             results = r.json()
             if results:
-                return round(float(results[0]["lat"]), 6), round(float(results[0]["lon"]), 6)
+                return round(float(results[0]["lat"]), 6), round(
+                    float(results[0]["lon"]), 6
+                )
     except Exception as e:
         print(f"  OSM error: {e}")
     return None, None
@@ -125,24 +129,26 @@ results = []
 for i, entry in enumerate(entries):
     query = build_query(entry)
     address_display = f"{entry['street']}, {entry['postal_city']}".strip(", ")
-    print(f"[{i+1:>3}/{len(entries)}] {entry['name'][:50]:<50}  |  {query[:60]}")
+    print(f"[{i + 1:>3}/{len(entries)}] {entry['name'][:50]:<50}  |  {query[:60]}")
 
     lat, lon = geocode_osm(query)
     if lat is None:
         lat, lon = geocode_pdok(query)
         if lat is not None:
-            print(f"         -> OSM miss, PDOK hit")
+            print("         -> OSM miss, PDOK hit")
         else:
-            print(f"         !! No result found")
+            print("         !! No result found")
 
-    results.append({
-        "datacenter_name": entry["name"],
-        "city": entry["city"],
-        "address": address_display,
-        "geocode_query": query,
-        "latitude": lat if lat is not None else "",
-        "longitude": lon if lon is not None else "",
-    })
+    results.append(
+        {
+            "datacenter_name": entry["name"],
+            "city": entry["city"],
+            "address": address_display,
+            "geocode_query": query,
+            "latitude": lat if lat is not None else "",
+            "longitude": lon if lon is not None else "",
+        }
+    )
 
     time.sleep(0.1)
 
@@ -150,7 +156,14 @@ for i, entry in enumerate(entries):
 with open(OUTPUT_FILE, "w", newline="", encoding="utf-8") as f:
     writer = csv.DictWriter(
         f,
-        fieldnames=["datacenter_name", "city", "address", "geocode_query", "latitude", "longitude"],
+        fieldnames=[
+            "datacenter_name",
+            "city",
+            "address",
+            "geocode_query",
+            "latitude",
+            "longitude",
+        ],
     )
     writer.writeheader()
     writer.writerows(results)
