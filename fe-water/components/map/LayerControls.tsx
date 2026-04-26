@@ -31,7 +31,7 @@ export function LayerControls({ toggles, onChange }: Props) {
   const set = (key: keyof LayerToggles) => (value: boolean) =>
     onChange({ ...toggles, [key]: value });
 
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
 
   return (
     <section aria-label="Map layers" className="pointer-events-auto flex flex-col items-start">
