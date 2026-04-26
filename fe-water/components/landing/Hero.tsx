@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Badge from "./ui/Badge";
 
-/* Ticker items */
 const TICKER = [
   "432 active data centres in the Netherlands",
   "+4.7 °C peak thermal discharge · Nieuwemeer pilot",
@@ -31,38 +30,42 @@ export default function Hero() {
         }}
       />
 
-      {/* Satellite pass removed as requested */}
+      {/* Main content — stacks on mobile, side-by-side on lg+ */}
+      <div className="flex flex-1 flex-col lg:flex-row lg:items-center max-w-7xl mx-auto w-full px-5 pt-20 pb-10 gap-10 lg:gap-20">
 
-      <div className="flex flex-1 items-center max-w-7xl mx-auto w-full px-5 pt-6 pb-10 gap-12 lg:gap-20">
-        {/* ── LEFT COLUMN ── */}
+        {/* LEFT COLUMN */}
         <div className="flex-1 min-w-0">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: "easeOut" }}
           >
-            <div className="mb-5 flex items-center gap-3 flex-wrap">
+            <div className="mb-4 flex items-center gap-3 flex-wrap">
               <Badge color="red" dot>ThermaTrace · Seed Stage</Badge>
             </div>
 
-            <h1 className="font-mono font-bold leading-[1.1] tracking-tight"
-              style={{ fontSize: "clamp(2.2rem,5vw,3.8rem)" }}>
+            {/* Brand name — tasteful, not overwhelming */}
+            <p className="font-mono font-black leading-none tracking-tighter text-white mb-3"
+              style={{ fontSize: "clamp(2.4rem,6vw,4.2rem)" }}>
+              ThermaTrace
+            </p>
+
+            <h1 className="font-mono font-bold leading-[1.15] tracking-tight text-white"
+              style={{ fontSize: "clamp(1.5rem,3.5vw,2.4rem)" }}>
               The Water Temperature<br />
               Crisis Is Invisible.
               <span className="block text-[var(--color-teal)]">Until Now.</span>
             </h1>
 
-            <p className="mt-5 text-[var(--color-text-secondary)] leading-relaxed"
-              style={{ fontSize: "clamp(1rem,2vw,1.15rem)", maxWidth: 480 }}>
+            <p className="mt-4 text-[var(--color-text-secondary)] leading-relaxed"
+              style={{ fontSize: "clamp(0.95rem,2vw,1.1rem)", maxWidth: 480 }}>
               Real-time thermal pollution monitoring for the data centre age.
               We surface what satellites see and sensors measure, before it
               becomes an ecological incident or a regulatory crisis.
             </p>
 
-
-
             {/* Live status strip */}
-            <div className="mt-10 flex flex-wrap gap-6 text-xs text-[var(--color-text-muted)]">
+            <div className="mt-8 flex flex-wrap gap-4 text-xs text-[var(--color-text-muted)]">
               {[
                 { dot: "bg-green-400", label: "6 sensors live · Nieuwemeer" },
                 { dot: "bg-[var(--color-orange)]", label: "3 hotspots detected" },
@@ -77,9 +80,9 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* ── RIGHT COLUMN — Application Demo ── */}
+        {/* RIGHT COLUMN — hidden on small mobile, shown from sm up */}
         <motion.div
-          className="flex-shrink-0 w-full lg:w-[480px] xl:w-[540px]"
+          className="w-full sm:block lg:flex-shrink-0 lg:w-[480px] xl:w-[540px]"
           initial={{ opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
@@ -88,7 +91,7 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* ── TICKER STRIP ── */}
+      {/* TICKER STRIP */}
       <div className="border-t border-[var(--color-border)] bg-[var(--color-surface)]/40 backdrop-blur-sm py-2.5 overflow-hidden">
         <div
           className="whitespace-nowrap font-mono text-[11px] text-[var(--color-text-muted)] tracking-wide"
@@ -101,14 +104,12 @@ export default function Hero() {
   );
 }
 
-/* ── Application Demo Image ── */
 function ApplicationDemo() {
   return (
     <div
       className="relative rounded-xl border border-[var(--color-border)] overflow-hidden shadow-2xl"
       style={{ background: "#020810" }}
     >
-      {/* LIVE badge */}
       <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--color-surface)]/90 backdrop-blur text-[10px] font-mono font-semibold text-[var(--color-teal)] border border-[var(--color-teal)]/20">
         <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-teal)] animate-pulse" />
         LIVE DASHBOARD
@@ -124,12 +125,3 @@ function ApplicationDemo() {
     </div>
   );
 }
-
-function ArrowRight() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-      <path fillRule="evenodd" d="M1 8a.5.5 0 01.5-.5h11.793l-3.147-3.146a.5.5 0 01.708-.708l4 4a.5.5 0 010 .708l-4 4a.5.5 0 01-.708-.708L13.293 8.5H1.5A.5.5 0 011 8z" />
-    </svg>
-  );
-}
-

@@ -1,7 +1,7 @@
 export default function Solution() {
     return (
         <section
-            className="relative min-h-screen px-4 overflow-hidden flex flex-col justify-center"
+            className="relative min-h-screen px-5 sm:px-8 overflow-hidden flex flex-col justify-center"
             style={{
                 background: "radial-gradient(ellipse at 70% 30%, #1a3a52 0%, #0D2040 70%)",
             }}
@@ -45,17 +45,17 @@ export default function Solution() {
             />
 
             {/* Content */}
-            <div className="max-w-4xl mx-auto relative z-10">
-                <h2 className="text-4xl font-bold mb-4 italic font-fomo mt-5 text-[var(--color-text-secondary)]">Our Solution</h2>
-                <p className="text-lg text-gray-200 mb-8">
+            <div className="max-w-4xl mx-auto relative z-10 py-16">
+                <h2 className="text-3xl sm:text-4xl font-bold mb-4 italic font-fomo mt-5 text-[var(--color-text-secondary)]">Our Solution</h2>
+                <p className="text-base sm:text-lg text-gray-200 mb-6">
                     We provide a satellite-powered water intelligence system that detects and predicts thermal anomalies in water bodies using Landsat thermal data and AI-based analysis.
                 </p>
-                <p className="text-lg text-gray-300 mb-12">
+                <p className="text-base sm:text-lg text-gray-300 mb-10">
                     Our platform transforms raw satellite imagery into actionable insights for monitoring water temperature, identifying pollution hotspots, and ensuring environmental compliance.
                 </p>
 
-                <h3 className="text-2xl font-semibold mb-6 italic font-fomo text-[var(--color-text-secondary)]">What You Get</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <h3 className="text-xl sm:text-2xl font-semibold mb-6 italic font-fomo text-[var(--color-text-secondary)]">What You Get</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
                     <div className="p-6 bg-gradient-to-br from-blue-900/40 to-blue-950/40 rounded-lg border border-blue-500/30 backdrop-blur-sm hover:border-blue-500/60 transition-colors">
                         <h4 className="font-semibold text-lg mb-2 text-blue-200">Real-Time Visibility</h4>
                         <p className="text-gray-300">Water temperature anomalies at your fingertips</p>

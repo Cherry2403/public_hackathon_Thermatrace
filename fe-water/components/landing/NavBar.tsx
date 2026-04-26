@@ -49,9 +49,10 @@ export default function NavBar() {
         <div className="ml-auto flex items-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 font-semibold px-4 py-2 text-sm rounded-lg bg-[var(--color-teal)] text-[var(--color-navy)] hover:brightness-110 transition-all shadow-[0_0_20px_rgba(0,212,170,0.3)]"
+            className="inline-flex items-center gap-2 font-semibold px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm rounded-lg bg-[var(--color-teal)] text-[var(--color-navy)] hover:brightness-110 transition-all shadow-[0_0_20px_rgba(0,212,170,0.3)] whitespace-nowrap"
           >
-            Go to our solution
+            <span className="hidden sm:inline">Go to our solution</span>
+            <span className="sm:hidden">Open app</span>
           </Link>
 
           {/* Mobile hamburger */}
