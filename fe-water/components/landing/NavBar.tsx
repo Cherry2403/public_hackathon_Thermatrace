@@ -6,7 +6,6 @@ const LINKS = [
   { href: "#problem", label: "Problem" },
   { href: "#solution", label: "Solution" },
   { href: "#dashboard", label: "Demo" },
-  { href: "#pilot", label: "Pilot" },
   { href: "#invest", label: "Invest" },
 ];
 
@@ -51,10 +50,6 @@ export default function NavBar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
-          <span className="hidden lg:flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-            Pilot active · Aalsmeer
-          </span>
           <Link
             href="/"
             className="inline-flex items-center gap-2 font-semibold px-4 py-2 text-sm rounded-lg bg-[var(--color-teal)] text-[var(--color-navy)] hover:brightness-110 transition-all shadow-[0_0_20px_rgba(0,212,170,0.3)]"

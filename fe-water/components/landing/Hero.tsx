@@ -43,7 +43,6 @@ export default function Hero() {
           >
             <div className="mb-5 flex items-center gap-3 flex-wrap">
               <Badge color="red" dot>ThermaTrace · Seed Stage</Badge>
-              <Badge color="teal" dot>Pilot Active</Badge>
             </div>
 
             <h1 className="font-mono font-bold leading-[1.1] tracking-tight"
