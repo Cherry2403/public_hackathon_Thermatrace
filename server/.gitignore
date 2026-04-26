@@ -13,3 +13,5 @@ wheels/
 data
 
 .env
+.cred.json
+cred.json
