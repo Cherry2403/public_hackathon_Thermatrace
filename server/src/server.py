@@ -344,6 +344,32 @@ def cache_refresh():
     return {"status": "refresh started"}
 
 
+@app.get("/api/debug-gee")
+def debug_gee():
+    """Test GEE auth and a single point query. Returns error details on failure."""
+    import traceback
+    cred_env = os.getenv("GOOGLE_APPLICATION_CREDENTIALS_JSON")
+    cred_path = os.path.join(os.path.dirname(__file__), "..", "cred.json")
+    result = {
+        "hasCredEnv": bool(cred_env),
+        "credEnvLength": len(cred_env) if cred_env else 0,
+        "credFileExists": os.path.exists(cred_path),
+        "geeProject": os.getenv("GEE_PROJECT", "ee-ajaynld13"),
+    }
+    try:
+        from gee import get_landsat_temps, _ensure_init
+        _ensure_init()
+        result["initOk"] = True
+        # Test with Amsterdam coordinates
+        temps = get_landsat_temps(52.37, 4.89)
+        result["testQuery"] = temps if temps else "null (no cloud-free scene)"
+    except Exception as e:
+        result["initOk"] = False
+        result["error"] = str(e)
+        result["traceback"] = traceback.format_exc()
+    return result
+
+
 @app.get("/v1/datacenter")
 def list_datacenters(
     page: Optional[int] = Query(None, ge=1),
