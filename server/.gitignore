@@ -13,5 +13,6 @@ wheels/
 data
 
 .env
-.cred.json
+.env.local
 cred.json
+!.env.example
