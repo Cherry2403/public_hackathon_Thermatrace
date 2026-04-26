@@ -1,0 +1,173 @@
+"""
+Google Earth Engine helper — Landsat 8/9 water temperature extraction.
+
+Mirrors the analysis in analysis/app.py but for arbitrary lat/lon points
+and returns a single result dict instead of a full DataFrame.
+
+Auth: run `earthengine authenticate --project ee-ajaynld13` once on the machine,
+then credentials are stored in ~/.config/earthengine/credentials and reused here.
+"""
+
+import os
+import threading
+from datetime import datetime, timedelta, timezone
+from typing import TypedDict
+
+import ee
+from dotenv import load_dotenv
+
+load_dotenv()
+
+GEE_PROJECT = os.getenv("GEE_PROJECT", "ee-ajaynld13")
+# Path to service account JSON — relative to this file's directory
+_CRED_PATH = os.path.join(os.path.dirname(__file__), "..", "cred.json")
+
+# How far back to look for a valid (cloud-free) Landsat scene
+_LOOKBACK_DAYS = int(os.getenv("GEE_LOOKBACK_DAYS", "60"))
+_MAX_CLOUD_PCT = float(os.getenv("GEE_MAX_CLOUD_PCT", "40"))
+
+# Buffer radii matching analysis/app.py
+_OUTLET_RADIUS_M = 300
+_BACKGROUND_INNER_M = 200
+_BACKGROUND_OUTER_M = 500
+
+_init_lock = threading.Lock()
+_initialized = False
+
+
+def _ensure_init() -> None:
+    global _initialized
+    if _initialized:
+        return
+    with _init_lock:
+        if _initialized:
+            return
+        cred_path = os.path.abspath(_CRED_PATH)
+        if os.path.exists(cred_path):
+            import json
+            with open(cred_path) as f:
+                cred_data = json.load(f)
+            credentials = ee.ServiceAccountCredentials(
+                email=cred_data["client_email"],
+                key_file=cred_path,
+            )
+            ee.Initialize(credentials=credentials, project=GEE_PROJECT)
+        else:
+            # Fall back to user credentials (~/.config/earthengine/credentials)
+            ee.Initialize(project=GEE_PROJECT)
+        _initialized = True
+
+
+class LandsatTemps(TypedDict):
+    outletTempC: float
+    baselineTempC: float
+    delta: float
+    satellite: str
+    observedAt: str  # ISO date string
+
+
+def get_landsat_temps(lat: float, lon: float) -> LandsatTemps | None:
+    """
+    Query Landsat 8/9 for the most recent valid water temperature at (lat, lon).
+
+    Returns outlet temp (300m zone), baseline temp (200–500m background ring),
+    and delta. Returns None if no cloud-free scene with valid water pixels exists.
+    """
+    _ensure_init()
+
+    site = ee.Geometry.Point([lon, lat])
+    outlet_buffer = site.buffer(_OUTLET_RADIUS_M)
+    background_buffer = site.buffer(_BACKGROUND_OUTER_M).difference(site.buffer(_BACKGROUND_INNER_M))
+
+    end_date = datetime.now(tz=timezone.utc)
+    start_date = end_date - timedelta(days=_LOOKBACK_DAYS)
+
+    landsat = (
+        ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
+        .merge(ee.ImageCollection("LANDSAT/LC09/C02/T1_L2"))
+        .filterBounds(outlet_buffer)
+        .filterDate(start_date.strftime("%Y-%m-%d"), end_date.strftime("%Y-%m-%d"))
+        .filter(ee.Filter.lt("CLOUD_COVER", _MAX_CLOUD_PCT))
+        .map(_prepare_image)
+        .sort("system:time_start", False)  # most recent first
+    )
+
+    # Try scenes from newest to oldest until we find one with valid water pixels
+    scene_list = landsat.toList(10)
+    count = scene_list.size().getInfo()
+
+    for i in range(min(count, 10)):
+        img = ee.Image(scene_list.get(i))
+        result = _extract_temps(img, outlet_buffer, background_buffer)
+        if result is not None:
+            return result
+
+    return None
+
+
+def _prepare_image(image: ee.Image) -> ee.Image:
+    """Cloud mask → thermal band → water mask (mirrors analysis/app.py)."""
+    qa = image.select("QA_PIXEL")
+    cloud_mask = (
+        qa.bitwiseAnd(1 << 4).eq(0)
+        .And(qa.bitwiseAnd(1 << 3).eq(0))
+        .And(qa.bitwiseAnd(1 << 2).eq(0))
+        .And(qa.bitwiseAnd(1 << 1).eq(0))
+    )
+    temp_k = image.select("ST_B10").multiply(0.00341802).add(149.0)
+    temp_c = temp_k.subtract(273.15).rename("water_temp_c")
+
+    green = image.select("SR_B3").multiply(0.0000275).add(-0.2)
+    nir = image.select("SR_B5").multiply(0.0000275).add(-0.2)
+    ndwi = green.subtract(nir).divide(green.add(nir)).rename("NDWI")
+    water_mask = ndwi.gt(-0.2).rename("water_mask").focal_max(radius=1)
+
+    return (
+        image.updateMask(cloud_mask)
+        .addBands(temp_c)
+        .addBands(ndwi)
+        .addBands(water_mask)
+    )
+
+
+def _extract_temps(
+    image: ee.Image,
+    outlet_buffer: ee.Geometry,
+    background_buffer: ee.Geometry,
+) -> LandsatTemps | None:
+    """Extract outlet and background mean water temps from one Landsat scene."""
+    water_temp = image.select("water_temp_c").updateMask(image.select("water_mask"))
+
+    outlet_props = water_temp.reduceRegion(
+        reducer=ee.Reducer.mean(),
+        geometry=outlet_buffer,
+        scale=100,
+        maxPixels=1e9,
+        bestEffort=True,
+    )
+    background_props = water_temp.rename("background_temp_c").reduceRegion(
+        reducer=ee.Reducer.mean(),
+        geometry=background_buffer,
+        scale=100,
+        maxPixels=1e9,
+        bestEffort=True,
+    )
+    props = outlet_props.combine(background_props).getInfo()
+
+    outlet = props.get("water_temp_c")
+    baseline = props.get("background_temp_c")
+
+    if outlet is None or baseline is None:
+        return None
+
+    satellite = image.get("SPACECRAFT_ID").getInfo() or "Landsat"
+    date_ms = image.get("system:time_start").getInfo()
+    observed_at = datetime.fromtimestamp(date_ms / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+
+    return LandsatTemps(
+        outletTempC=round(float(outlet), 2),
+        baselineTempC=round(float(baseline), 2),
+        delta=round(float(outlet) - float(baseline), 2),
+        satellite=satellite,
+        observedAt=observed_at,
+    )

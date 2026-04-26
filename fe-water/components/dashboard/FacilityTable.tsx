@@ -10,14 +10,12 @@ import { FacilityPanel } from "@/components/map/FacilityPanel";
 import { Skeleton, EmptyState } from "@/components/ui/Skeleton";
 import { THRESHOLDS } from "@/lib/thresholds";
 
-type SortKey = "name" | "avgRealTempC" | "avgPredictedTempC" | "delta" | "status";
+type SortKey = "name" | "outletTempC" | "baselineTempC" | "delta" | "status";
 type SortDir = "asc" | "desc";
 
-// Generate a synthetic sparkline from the facility's avg temps
 function sparkData(f: Facility): number[] {
-  // Produce a 10-point synthetic trend ending at avgRealTempC
-  const base = f.avgPredictedTempC;
-  const diff = f.avgRealTempC - base;
+  const base = f.baselineTempC ?? 0;
+  const diff = (f.outletTempC ?? base) - base;
   return Array.from({ length: 10 }, (_, i) => {
     const noise = (Math.sin(i * 2.1 + f.delta) * 0.3);
     return +(base + (diff * i) / 9 + noise).toFixed(2);
@@ -108,8 +106,8 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
                 <tr className="border-b border-[var(--color-border-subtle)]">
                   <Th col="name" label="Facility" />
                   <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Type</th>
-                  <Th col="avgRealTempC" label="Real °C (avg)" />
-                  <Th col="avgPredictedTempC" label="Predicted °C" />
+                  <Th col="outletTempC" label="Outlet °C" />
+                  <Th col="baselineTempC" label="Baseline °C" />
                   <Th col="delta" label="Δ °C" />
                   <Th col="status" label="Status" />
                   <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Trend</th>
@@ -131,8 +129,8 @@ export function FacilityTable({ facilities, hotspots, loading }: Props) {
                     >
                       <td className="px-3 py-2.5 font-medium text-[var(--color-text-primary)]">{f.name}</td>
                       <td className="px-3 py-2.5 text-[11px] text-[var(--color-text-muted)]">{TYPE_LABEL[f.type]}</td>
-                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-primary)]">{f.avgRealTempC.toFixed(1)}</td>
-                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-muted)]">{f.avgPredictedTempC.toFixed(1)}</td>
+                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-primary)]">{f.outletTempC != null ? f.outletTempC.toFixed(1) : "—"}</td>
+                      <td className="px-3 py-2.5 font-mono text-[var(--color-text-muted)]">{f.baselineTempC != null ? f.baselineTempC.toFixed(1) : "—"}</td>
                       <td className={[
                         "px-3 py-2.5 font-mono font-semibold",
                         f.delta >= THRESHOLDS.critical ? "text-[var(--color-status-critical)]"

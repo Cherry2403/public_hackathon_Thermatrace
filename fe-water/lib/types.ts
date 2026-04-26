@@ -18,21 +18,15 @@ export type Facility = {
   type: FacilityType;
   operator?: string;
   coords: LatLng;
-  /**
-   * 7-day average actual water temperature near this facility's coords (°C).
-   * BE: spatial join or nearby sensor data; can come from satellite (Landsat), buoy sensor, or other source.
-   */
-  avgRealTempC: number;
-  /**
-   * 7-day average predicted/expected baseline temperature (°C).
-   * Used as the reference point to compute delta.
-   */
-  avgPredictedTempC: number;
-  /** avgRealTempC − avgPredictedTempC */
+  /** Measured outlet water temperature near this facility (°C). Null if no sensor data. */
+  outletTempC: number | null;
+  /** Baseline (background/historical average) water temperature (°C). Null if no sensor data. */
+  baselineTempC: number | null;
+  /** outletTempC − baselineTempC (0 when no data) */
   delta: number;
   /** Derived from delta: normal / warning / critical */
   status: Status;
-  /** Data source description: e.g. "Landsat-8 · 2026-04-25T10:42Z" or "Sensor buoy IJ-01 · 2026-04-25T10:30Z" */
+  /** Data source description: e.g. "Landsat-8 · 2026-04-25T10:42Z" or "WKP sensor · 2025-12-30T..." */
   dataSource: string;
   description?: string;
   news?: NewsItem[];

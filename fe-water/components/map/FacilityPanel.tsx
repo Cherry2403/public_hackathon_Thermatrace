@@ -82,8 +82,8 @@ export function FacilityPanel({ facility, hotspots, onClose, inline = false }: P
           )}
 
           <dl className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] p-3 text-center">
-            <Stat label="Avg real" value={`${facility.avgRealTempC.toFixed(1)}°C`} />
-            <Stat label="Avg predicted" value={`${facility.avgPredictedTempC.toFixed(1)}°C`} />
+            <Stat label="Outlet" value={facility.outletTempC != null ? `${facility.outletTempC.toFixed(1)}°C` : "—"} />
+            <Stat label="Baseline" value={facility.baselineTempC != null ? `${facility.baselineTempC.toFixed(1)}°C` : "—"} />
             <Stat
               label="Δ"
               value={`${facility.delta >= 0 ? "+" : ""}${facility.delta.toFixed(1)}°C`}

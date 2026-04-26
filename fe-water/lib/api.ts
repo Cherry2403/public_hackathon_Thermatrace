@@ -132,7 +132,9 @@ function rangeStart(range: TempSeriesQuery["range"]): number {
 }
 
 export async function getFacilities(filters?: FacilityFilters): Promise<Facility[]> {
-  const all = await request<Facility[]>(ENDPOINTS.facilities);
+  const res = await fetch(`${BACKEND_BASE}/api/facilities`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Facilities request failed (${res.status})`);
+  const all: Facility[] = await res.json();
   return all.filter((f) => matchesFacility(f, filters));
 }
 

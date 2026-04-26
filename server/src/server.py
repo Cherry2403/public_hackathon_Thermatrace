@@ -1,6 +1,5 @@
-import csv
 import os
-from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Optional
 
 import duckdb
@@ -9,26 +8,24 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from db import apply_pagination, get_db, to_dicts
+from gee import get_landsat_temps
 from layer import router as layer_router
 
 from dotenv import load_dotenv
 
 load_dotenv()
 
-ANALYSIS_DIR = os.path.join(os.path.dirname(__file__), "../../analysis")
-LANDSAT_OBS_CSV = os.path.join(ANALYSIS_DIR, "westeinderplassen_landsat_observations.csv")
-LANDSAT_INTERP_CSV = os.path.join(ANALYSIS_DIR, "westeinderplassen_daily_interpolation.csv")
-
-# Westeinderplassen — the one location the analysis covers
-_ANALYSIS_LAT = 52.2638
-_ANALYSIS_LON = 4.6897
-_ANALYSIS_FACILITY_ID = "westeinderplassen"
-_ANALYSIS_FACILITY_NAME = "Westeinderplassen"
+# Max parallel GEE requests — GEE throttles aggressively above ~5 concurrent
+_GEE_WORKERS = int(os.getenv("GEE_WORKERS", "5"))
 
 
-def _read_csv(path: str) -> list[dict]:
-    with open(path, newline="") as f:
-        return list(csv.DictReader(f))
+def _derive_status(delta: float) -> str:
+    if delta >= 5.0:
+        return "critical"
+    if delta >= 2.0:
+        return "warning"
+    return "normal"
+
 
 app = FastAPI(title="Water Temperature Monitor API")
 app.add_middleware(
@@ -38,6 +35,66 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(layer_router)
+
+
+@app.get("/api/facilities")
+def get_facilities(db: duckdb.DuckDBPyConnection = Depends(get_db)):
+    """
+    Return all datacenters as Facility records with live Landsat temperature data.
+
+    For each datacenter, queries GEE for the most recent cloud-free Landsat 8/9
+    scene within the last 60 days and extracts:
+      outletTempC   — mean temp in 300 m outlet zone
+      baselineTempC — mean temp in 200–500 m background ring
+      delta         — outlet − baseline
+
+    DCs with no valid satellite scene get null temps and status=normal.
+    """
+    dc_rows = to_dicts(db, "SELECT id, name, lat, lon, address FROM datacenters ORDER BY name")
+
+    def fetch_dc(row: dict) -> dict:
+        dc_id = str(row["id"])
+        temps = None
+        try:
+            temps = get_landsat_temps(row["lat"], row["lon"])
+        except Exception:
+            pass  # GEE unavailable or no auth — degrade gracefully
+
+        if temps:
+            delta = temps["delta"]
+            return {
+                "id": dc_id,
+                "name": row["name"],
+                "type": "datacenter",
+                "coords": {"lat": row["lat"], "lng": row["lon"]},
+                "outletTempC": temps["outletTempC"],
+                "baselineTempC": temps["baselineTempC"],
+                "delta": delta,
+                "status": _derive_status(delta),
+                "dataSource": f"{temps['satellite']} · {temps['observedAt']}",
+                "description": row.get("address") or None,
+            }
+        else:
+            return {
+                "id": dc_id,
+                "name": row["name"],
+                "type": "datacenter",
+                "coords": {"lat": row["lat"], "lng": row["lon"]},
+                "outletTempC": None,
+                "baselineTempC": None,
+                "delta": 0.0,
+                "status": "normal",
+                "dataSource": "No satellite data",
+                "description": row.get("address") or None,
+            }
+
+    facilities: list[dict] = [None] * len(dc_rows)  # type: ignore[list-item]
+    with ThreadPoolExecutor(max_workers=_GEE_WORKERS) as pool:
+        futures = {pool.submit(fetch_dc, row): i for i, row in enumerate(dc_rows)}
+        for fut in as_completed(futures):
+            facilities[futures[fut]] = fut.result()
+
+    return facilities
 
 
 @app.get("/v1/datacenter")

@@ -6,7 +6,7 @@ export function computeDelta(actual: number, predicted: number): number {
 }
 
 export function deriveFacilityStatus(facility: Facility): Facility {
-  const delta = computeDelta(facility.avgRealTempC, facility.avgPredictedTempC);
+  const delta = computeDelta(facility.outletTempC ?? 0, facility.baselineTempC ?? 0);
   return { ...facility, delta, status: statusFromDelta(delta) };
 }
 
