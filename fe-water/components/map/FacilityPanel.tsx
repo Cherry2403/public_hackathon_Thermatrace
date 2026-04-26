@@ -180,13 +180,3 @@ function Stat({
   );
 }
 
-function formatRelative(iso: string): string {
-  const diffMs = Date.now() - new Date(iso).getTime();
-  const minutes = Math.round(diffMs / 60000);
-  if (Math.abs(minutes) < 1) return "just now";
-  if (Math.abs(minutes) < 60) return `${Math.abs(minutes)}m ago`;
-  const hours = Math.round(minutes / 60);
-  if (Math.abs(hours) < 48) return `${Math.abs(hours)}h ago`;
-  const days = Math.round(hours / 24);
-  return `${Math.abs(days)}d ago`;
-}

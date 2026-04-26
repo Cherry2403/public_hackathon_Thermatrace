@@ -8,6 +8,7 @@ Auth: run `earthengine authenticate --project ee-ajaynld13` once on the machine,
 then credentials are stored in ~/.config/earthengine/credentials and reused here.
 """
 
+import math
 import os
 import threading
 from datetime import datetime, timedelta, timezone
@@ -88,7 +89,7 @@ def get_landsat_temps(lat: float, lon: float) -> LandsatTemps | None:
         .filterBounds(outlet_buffer)
         .filterDate(start_date.strftime("%Y-%m-%d"), end_date.strftime("%Y-%m-%d"))
         .filter(ee.Filter.lt("CLOUD_COVER", _MAX_CLOUD_PCT))
-        .map(_prepare_image)
+        .map(prepare_landsat_image)
         .sort("system:time_start", False)  # most recent first
     )
 
@@ -105,8 +106,8 @@ def get_landsat_temps(lat: float, lon: float) -> LandsatTemps | None:
     return None
 
 
-def _prepare_image(image: ee.Image) -> ee.Image:
-    """Cloud mask → thermal band → water mask (mirrors analysis/app.py)."""
+def prepare_landsat_image(image: ee.Image) -> ee.Image:
+    """Cloud mask + thermal band (ST_B10 → °C). Shared by point analysis and tile layer."""
     qa = image.select("QA_PIXEL")
     cloud_mask = (
         qa.bitwiseAnd(1 << 4).eq(0)
@@ -171,3 +172,134 @@ def _extract_temps(
         satellite=satellite,
         observedAt=observed_at,
     )
+
+
+class RegionHotspot(TypedDict):
+    id: str
+    lat: float
+    lon: float
+    meanTempC: float
+    areaSqM: float
+    observedAt: str
+
+
+# Netherlands bounding box
+_NL_BBOX = [3.2, 50.7, 7.3, 53.7]
+
+# Temp thresholds for "yellow" (warning) and "red" (critical) pixels
+_WARN_TEMP_C = 15.0
+_CRIT_TEMP_C = 20.0
+
+# Minimum blob area to avoid single-pixel noise (m²)
+_MIN_AREA_SQM = 30000  # ~200 m × 150 m
+
+
+def scan_region_hotspots() -> list[RegionHotspot]:
+    """
+    Scan the full Netherlands region for warm/hot water blobs using Landsat 8/9.
+
+    Finds connected groups of water pixels above warning threshold (≥15°C),
+    returns their centroids, mean temp, and area. These become hotspot circles
+    on the map regardless of proximity to known facilities.
+    """
+    _ensure_init()
+
+    region = ee.Geometry.Rectangle(_NL_BBOX)
+    end_date = datetime.now(tz=timezone.utc)
+    start_date = end_date - timedelta(days=_LOOKBACK_DAYS)
+
+    mosaic = (
+        ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
+        .merge(ee.ImageCollection("LANDSAT/LC09/C02/T1_L2"))
+        .filterBounds(region)
+        .filterDate(start_date.strftime("%Y-%m-%d"), end_date.strftime("%Y-%m-%d"))
+        .filter(ee.Filter.lt("CLOUD_COVER", _MAX_CLOUD_PCT))
+        .map(prepare_landsat_image)
+        .select("water_temp_c")
+        .median()  # median mosaic reduces cloud contamination better than newest-first
+    )
+
+    # Mask to water pixels only and pixels above warning threshold
+    water_mask = (
+        ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
+        .merge(ee.ImageCollection("LANDSAT/LC09/C02/T1_L2"))
+        .filterBounds(region)
+        .filterDate(start_date.strftime("%Y-%m-%d"), end_date.strftime("%Y-%m-%d"))
+        .filter(ee.Filter.lt("CLOUD_COVER", _MAX_CLOUD_PCT))
+        .map(prepare_landsat_image)
+        .select("water_mask")
+        .max()
+    )
+
+    hot_pixels = (
+        mosaic
+        .updateMask(water_mask)
+        .updateMask(mosaic.gte(_WARN_TEMP_C))
+    )
+
+    # Label connected components — each blob gets a unique integer label
+    connected = hot_pixels.connectedComponents(
+        connectedness=ee.Kernel.plus(1),
+        maxSize=256,
+    )
+
+    # Reduce each blob to its stats
+    blobs = connected.select("water_temp_c").addBands(
+        connected.select("labels")
+    ).reduceConnectedComponents(
+        reducer=ee.Reducer.mean().combine(ee.Reducer.count(), "", True),
+        labelBand="labels",
+        maxSize=256,
+    )
+
+    # Get blob vectors with area
+    vectors = hot_pixels.reduceToVectors(
+        reducer=ee.Reducer.mean(),
+        geometry=region,
+        scale=100,
+        maxPixels=1e8,
+        bestEffort=True,
+        geometryType="centroid",
+        labelProperty="label",
+    )
+
+    features = vectors.getInfo().get("features", [])
+
+    # Get the observed date from the most recent scene in the mosaic
+    latest = (
+        ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
+        .merge(ee.ImageCollection("LANDSAT/LC09/C02/T1_L2"))
+        .filterBounds(region)
+        .filterDate(start_date.strftime("%Y-%m-%d"), end_date.strftime("%Y-%m-%d"))
+        .filter(ee.Filter.lt("CLOUD_COVER", _MAX_CLOUD_PCT))
+        .sort("system:time_start", False)
+        .first()
+    )
+    date_ms = latest.get("system:time_start").getInfo()
+    observed_at = datetime.fromtimestamp(date_ms / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+
+    hotspots: list[RegionHotspot] = []
+    for i, feat in enumerate(features):
+        props = feat.get("properties", {})
+        geom = feat.get("geometry", {})
+        coords = geom.get("coordinates", [None, None])
+        mean_temp = props.get("mean", props.get("water_temp_c"))
+        count = props.get("count", 1)
+
+        if mean_temp is None or coords[0] is None:
+            continue
+
+        area_sq_m = count * 100 * 100  # each pixel is ~100m × 100m at scale=100
+        if area_sq_m < _MIN_AREA_SQM:
+            continue
+
+        hotspots.append(RegionHotspot(
+            id=f"rh-{i}",
+            lat=round(float(coords[1]), 6),
+            lon=round(float(coords[0]), 6),
+            meanTempC=round(float(mean_temp), 2),
+            areaSqM=int(area_sq_m),
+            observedAt=observed_at,
+        ))
+
+    return hotspots

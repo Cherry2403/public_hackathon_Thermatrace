@@ -58,7 +58,6 @@ import type {
   FacilityFilters,
   Hotspot,
   RwsSensor,
-  SatelliteZone,
   SensorReading,
   TempReading,
   TempSeriesQuery,
@@ -75,10 +74,7 @@ const BACKEND_BASE =
     : "http://localhost:8000";
 
 const ENDPOINTS = {
-  facilities: "/facilities.json",
-  hotspots: "/hotspots.json",
   sensors: "/sensors.json",
-  satelliteZones: "/satellite-zones.json",
   temperatureSeries: "/temperature-series.json",
   alerts: "/alerts.json",
 } as const;
@@ -144,21 +140,16 @@ export async function getFacility(id: string): Promise<Facility | undefined> {
 }
 
 export async function getHotspots(): Promise<Hotspot[]> {
-  return request<Hotspot[]>(ENDPOINTS.hotspots);
+  const res = await fetch(`${BACKEND_BASE}/api/hotspots`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Hotspots request failed (${res.status})`);
+  return res.json();
 }
 
 export async function getSensors(): Promise<SensorReading[]> {
   return request<SensorReading[]>(ENDPOINTS.sensors);
 }
 
-/**
- * Satellite thermal analysis zones derived from Landsat 8/9 overpasses.
- * Matches analysis/app.py zone geometry + get_observation_dataframe() output.
- * BE will expose: GET /api/satellite-zones (or /api/satellite-zones?waterBody=IJ)
- */
-export async function getSatelliteZones(): Promise<SatelliteZone[]> {
-  return request<SatelliteZone[]>(ENDPOINTS.satelliteZones);
-}
+
 
 export async function getTemperatureSeries(
   query?: TempSeriesQuery,

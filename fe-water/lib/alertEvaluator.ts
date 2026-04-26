@@ -6,7 +6,7 @@
 // Used by useDashboardData to fire toast notifications on first load.
 
 import type { Alert, Facility, Hotspot } from "./types";
-import { THRESHOLDS, severityFromDelta } from "./thresholds";
+import { severityFromDelta } from "./thresholds";
 
 /**
  * Scan facilities and hotspots; return Alert-shaped objects for any that breach thresholds.
@@ -21,8 +21,8 @@ export function evaluateAlerts(
 
   // ── Facility threshold scan ─────────────────────────────────────────────
   for (const f of facilities) {
-    const severity = severityFromDelta(f.delta);
-    if (!severity) continue; // delta < warning threshold — no alert
+    const severity = severityFromDelta(f.delta, f.outletTempC);
+    if (!severity) continue;
     if (seen.has(f.id)) continue;
     seen.add(f.id);
 
@@ -79,9 +79,11 @@ export function getOngoingAlertCount(alerts: Alert[]): number {
 // ── Helpers ──────────────────────────────────────────────────────────────
 
 function buildFacilityMessage(f: Facility, severity: "warning" | "critical"): string {
-  const deltaStr = `Δ+${f.delta.toFixed(1)}°C above baseline`;
+  const parts: string[] = [`Δ+${f.delta.toFixed(1)}°C above baseline`];
+  if (f.outletTempC != null) parts.push(`outlet ${f.outletTempC.toFixed(1)}°C`);
+  const summary = parts.join(", ");
   if (severity === "critical") {
-    return `${deltaStr} — discharge exceeds critical threshold (>${THRESHOLDS.critical}°C). Immediate review required.`;
+    return `${summary} — exceeds critical threshold. Immediate review required.`;
   }
-  return `${deltaStr} — temperature trending above warning level (>${THRESHOLDS.warning}°C). Monitor closely.`;
+  return `${summary} — above warning level. Monitor closely.`;
 }
