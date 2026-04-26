@@ -16,11 +16,11 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ThermaWatch — Thermal Water Intelligence",
+  title: "ThermaTrace — Thermal Water Intelligence",
   description:
     "Real-time satellite and sensor-based thermal pollution monitoring for water bodies near industrial facilities. Seed-stage climate-tech.",
   openGraph: {
-    title: "ThermaWatch",
+    title: "ThermaTrace",
     description: "Thermal water intelligence for the data centre age.",
     type: "website",
   },

@@ -2,16 +2,16 @@
 import { useEffect, useState } from "react";
 
 const LINKS = [
-  { href: "#problem",   label: "Problem" },
-  { href: "#solution",  label: "Solution" },
+  { href: "#problem", label: "Problem" },
+  { href: "#solution", label: "Solution" },
   { href: "#dashboard", label: "Demo" },
-  { href: "#pilot",     label: "Pilot" },
-  { href: "#invest",    label: "Invest" },
+  { href: "#pilot", label: "Pilot" },
+  { href: "#invest", label: "Invest" },
 ];
 
 export default function NavBar() {
   const [solid, setSolid] = useState(false);
-  const [open, setOpen]   = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 48);
@@ -21,11 +21,10 @@ export default function NavBar() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        solid
-          ? "bg-[var(--color-navy)]/95 backdrop-blur-md border-b border-[var(--color-border)] shadow-xl"
-          : "bg-transparent"
-      }`}
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${solid
+        ? "bg-[var(--color-navy)]/95 backdrop-blur-md border-b border-[var(--color-border)] shadow-xl"
+        : "bg-transparent"
+        }`}
     >
       <div className="max-w-7xl mx-auto px-5 h-16 flex items-center gap-8">
         {/* Brand */}
@@ -34,7 +33,7 @@ export default function NavBar() {
             className="w-2.5 h-2.5 rounded-full bg-[var(--color-red)]"
             style={{ animation: "brand-pulse 2s ease-in-out infinite" }}
           />
-          <span className="font-mono">ThermaWatch</span>
+          <span className="font-mono">ThermaTrace</span>
         </a>
 
         {/* Desktop links */}
@@ -55,12 +54,12 @@ export default function NavBar() {
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             Pilot active · Aalsmeer
           </span>
-          <a
-            href="#invest"
+          <button
+            onClick={() => document.getElementById('invest')?.scrollIntoView({ behavior: 'smooth' })}
             className="inline-flex items-center gap-2 font-semibold px-4 py-2 text-sm rounded-lg bg-[var(--color-teal)] text-[var(--color-navy)] hover:brightness-110 transition-all shadow-[0_0_20px_rgba(0,212,170,0.3)]"
           >
-            Book a Demo
-          </a>
+            Check a Demo
+          </button>
 
           {/* Mobile hamburger */}
           <button
@@ -95,12 +94,12 @@ export default function NavBar() {
             </a>
           ))}
           <div className="pt-2 border-t border-[var(--color-border)]">
-            <a
-              href="#invest"
+            <button
+              onClick={() => document.getElementById('invest')?.scrollIntoView({ behavior: 'smooth' })}
               className="block text-center font-semibold px-4 py-2 text-sm rounded-lg bg-[var(--color-teal)] text-[var(--color-navy)] hover:brightness-110 transition-all"
             >
-              Book a Demo
-            </a>
+              Check our Demo
+            </button>
           </div>
         </div>
       )}

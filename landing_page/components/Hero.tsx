@@ -10,7 +10,7 @@ const TICKER = [
   "EU Water Framework Directive · Articles 4–6 compliance",
   "Zero real-time monitoring tools exist today",
   "€1.2B estimated regulatory exposure · 2026–2030",
-  "ThermaWatch pilot live · Aalsmeer · April 2026",
+  "ThermaTrace pilot live · Aalsmeer · April 2026",
 ];
 const TICKER_STR = [...TICKER, ...TICKER].join("   ·   ");
 

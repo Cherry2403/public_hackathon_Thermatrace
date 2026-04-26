@@ -1,7 +1,7 @@
 # AGENT.md for landing_page
 
 ## Purpose
-This agent is responsible for managing, developing, and maintaining the Next.js landing page application located in the `landing_page` folder. The landing page serves as the main entry point for the ThermaWatch project, providing information, interactive features, and a visually engaging experience for users.
+This agent is responsible for managing, developing, and maintaining the Next.js landing page application located in the `landing_page` folder. The landing page serves as the main entry point for the ThermaTrace project, providing information, interactive features, and a visually engaging experience for users.
 
 ## Key Responsibilities
 - Ensure the landing page builds and runs correctly using Next.js (npm run dev/build).
