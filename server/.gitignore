@@ -9,8 +9,8 @@ wheels/
 # Virtual environments
 .venv
 
-# Datasets
-data
+# CSV source files (large raw data)
+data/*.csv
 
 .env
 .env.local

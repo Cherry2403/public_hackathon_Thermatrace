@@ -43,9 +43,25 @@ def _ensure_init() -> None:
     with _init_lock:
         if _initialized:
             return
+        import json
         cred_path = os.path.abspath(_CRED_PATH)
-        if os.path.exists(cred_path):
-            import json
+        cred_env = os.getenv("GOOGLE_APPLICATION_CREDENTIALS_JSON")
+
+        if cred_env:
+            # Render/production: credentials passed as base64-encoded JSON env var
+            import base64
+            import tempfile
+            cred_data = json.loads(base64.b64decode(cred_env).decode())
+            with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+                json.dump(cred_data, f)
+                tmp_path = f.name
+            credentials = ee.ServiceAccountCredentials(
+                email=cred_data["client_email"],
+                key_file=tmp_path,
+            )
+            ee.Initialize(credentials=credentials, project=GEE_PROJECT)
+        elif os.path.exists(cred_path):
+            # Local dev: cred.json file present
             with open(cred_path) as f:
                 cred_data = json.load(f)
             credentials = ee.ServiceAccountCredentials(
