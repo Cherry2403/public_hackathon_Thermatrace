@@ -59,7 +59,7 @@ export default function NavBar() {
             href="/"
             className="inline-flex items-center gap-2 font-semibold px-4 py-2 text-sm rounded-lg bg-[var(--color-teal)] text-[var(--color-navy)] hover:brightness-110 transition-all shadow-[0_0_20px_rgba(0,212,170,0.3)]"
           >
-            Check a Demo
+            Go to our solution
           </Link>
 
           {/* Mobile hamburger */}
@@ -100,7 +100,7 @@ export default function NavBar() {
               onClick={() => setOpen(false)}
               className="block text-center font-semibold px-4 py-2 text-sm rounded-lg bg-[var(--color-teal)] text-[var(--color-navy)] hover:brightness-110 transition-all"
             >
-              Check a Demo
+              Go to our solution
             </Link>
           </div>
         </div>
