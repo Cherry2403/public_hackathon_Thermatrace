@@ -31,22 +31,7 @@ export default function Hero() {
         }}
       />
 
-      {/* Satellite pass */}
-      <div
-        className="pointer-events-none absolute top-24 left-0 w-32 z-10"
-        style={{ animation: "satellite-pass 35s linear infinite" }}
-      >
-        <div style={{ animation: "satellite-spin 35s linear infinite" }}>
-          <Image
-            src="/sat2.png"
-            alt="Satellite"
-            width={128}
-            height={128}
-            className="object-contain invert opacity-70"
-            priority
-          />
-        </div>
-      </div>
+      {/* Satellite pass removed as requested */}
 
       <div className="flex flex-1 items-center max-w-7xl mx-auto w-full px-5 pt-6 pb-10 gap-12 lg:gap-20">
         {/* ── LEFT COLUMN ── */}
@@ -75,21 +60,7 @@ export default function Hero() {
               becomes an ecological incident or a regulatory crisis.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-4">
-              <a
-                href="#dashboard"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg font-semibold text-[var(--color-navy)] bg-[var(--color-teal)] hover:brightness-110 transition-all shadow-[0_0_28px_rgba(0,212,170,0.35)] text-sm"
-              >
-                See the Platform
-                <ArrowRight />
-              </a>
-              <a
-                href="#invest"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg font-semibold text-[var(--color-text)] border border-[var(--color-border-strong)] hover:border-[var(--color-teal)] hover:text-[var(--color-teal)] transition-all text-sm"
-              >
-                Talk to Us
-              </a>
-            </div>
+
 
             {/* Live status strip */}
             <div className="mt-10 flex flex-wrap gap-6 text-xs text-[var(--color-text-muted)]">
@@ -159,22 +130,22 @@ function NetherlandsMap() {
         <defs>
           {/* Discharge heat gradient */}
           <radialGradient id="h-heat1" cx="50%" cy="50%" r="50%">
-            <stop offset="0%"   stopColor="#E63946" stopOpacity="0.7" />
-            <stop offset="40%"  stopColor="#FF6B35" stopOpacity="0.4" />
+            <stop offset="0%" stopColor="#E63946" stopOpacity="0.7" />
+            <stop offset="40%" stopColor="#FF6B35" stopOpacity="0.4" />
             <stop offset="100%" stopColor="#FF6B35" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="h-heat2" cx="50%" cy="50%" r="50%">
-            <stop offset="0%"   stopColor="#FF6B35" stopOpacity="0.5" />
+            <stop offset="0%" stopColor="#FF6B35" stopOpacity="0.5" />
             <stop offset="100%" stopColor="#FF6B35" stopOpacity="0" />
           </radialGradient>
           {/* Amsterdam area glow */}
           <radialGradient id="h-ams" cx="50%" cy="50%" r="50%">
-            <stop offset="0%"   stopColor="#378ADD" stopOpacity="0.3" />
+            <stop offset="0%" stopColor="#378ADD" stopOpacity="0.3" />
             <stop offset="100%" stopColor="#378ADD" stopOpacity="0" />
           </radialGradient>
           {/* North Sea */}
           <linearGradient id="h-sea" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%"   stopColor="#040C1A" />
+            <stop offset="0%" stopColor="#040C1A" />
             <stop offset="100%" stopColor="#061525" />
           </linearGradient>
           <filter id="h-glow">
@@ -191,12 +162,12 @@ function NetherlandsMap() {
         <rect width="420" height="380" fill="#030912" />
 
         {/* Faint lat/lon grid */}
-        {[0,1,2,3,4,5,6].map(i => (
-          <line key={`v${i}`} x1={i*70} y1="0" x2={i*70} y2="380"
+        {[0, 1, 2, 3, 4, 5, 6].map(i => (
+          <line key={`v${i}`} x1={i * 70} y1="0" x2={i * 70} y2="380"
             stroke="#0D2035" strokeWidth="0.5" />
         ))}
-        {[0,1,2,3,4,5].map(i => (
-          <line key={`h${i}`} x1="0" y1={i*76} x2="420" y2={i*76}
+        {[0, 1, 2, 3, 4, 5].map(i => (
+          <line key={`h${i}`} x1="0" y1={i * 76} x2="420" y2={i * 76}
             stroke="#0D2035" strokeWidth="0.5" />
         ))}
 
@@ -331,7 +302,7 @@ function NetherlandsMap() {
 function ArrowRight() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-      <path fillRule="evenodd" d="M1 8a.5.5 0 01.5-.5h11.793l-3.147-3.146a.5.5 0 01.708-.708l4 4a.5.5 0 010 .708l-4 4a.5.5 0 01-.708-.708L13.293 8.5H1.5A.5.5 0 011 8z"/>
+      <path fillRule="evenodd" d="M1 8a.5.5 0 01.5-.5h11.793l-3.147-3.146a.5.5 0 01.708-.708l4 4a.5.5 0 010 .708l-4 4a.5.5 0 01-.708-.708L13.293 8.5H1.5A.5.5 0 011 8z" />
     </svg>
   );
 }
