@@ -5,14 +5,22 @@
   --font-mono: var(--font-geist-mono);
 
   --color-base: #0a0f1e;
+  --color-navy:            #0A0F1E;
   --color-surface: #111827;
   --color-surface-elevated: #1a2236;
   --color-border-subtle: #1f2937;
+  --color-border:          #1f2937;
   --color-border-strong: #2c3a52;
 
   --color-text-primary: #f9fafb;
+  --color-text:           #F0F4F8;
   --color-text-secondary: #d1d5db;
   --color-text-muted: #6b7280;
+
+  --color-teal:   #00D4AA;
+  --color-orange: #FF6B35;
+  --color-red:    #E63946;
+  --color-blue:   #378ADD;
 
   --color-accent: #3b82f6;
   --color-accent-soft: #1e3a8a;
@@ -55,3 +63,63 @@
 ::-webkit-scrollbar-track { background: var(--color-base); }
 ::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 6px; }
 ::-webkit-scrollbar-thumb:hover { background: #3b4a66; }
+
+/* ── LANDING PAGE KEYFRAMES ── */
+
+@keyframes brand-pulse {
+  0%,100% { box-shadow: 0 0 8px rgba(230,57,70,0.6); }
+  50%      { box-shadow: 0 0 20px rgba(230,57,70,1); }
+}
+
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@keyframes fade-up {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+@keyframes sc-th1 {
+  0%,100% { opacity:.78; transform:scale(1); }
+  50%     { opacity:1;   transform:scale(1.09); }
+}
+@keyframes sc-th2 {
+  0%,100% { opacity:.68; transform:scale(1); }
+  50%     { opacity:.92; transform:scale(1.07); }
+}
+@keyframes sc-th3 {
+  0%,100% { opacity:.6;  transform:scale(1); }
+  50%     { opacity:.88; transform:scale(1.11); }
+}
+.sc-th1 { animation:sc-th1 5s   ease-in-out infinite both; transform-origin:350px 405px; }
+.sc-th2 { animation:sc-th2 4.5s ease-in-out infinite both; transform-origin:640px 445px; animation-delay:-1.6s; }
+.sc-th3 { animation:sc-th3 6s   ease-in-out infinite both; transform-origin:870px 405px; animation-delay:-3.1s; }
+
+@keyframes sc-od1 { to { stroke-dashoffset:-280; } }
+@keyframes sc-od2 { to { stroke-dashoffset:-380; } }
+.sc-od1 { animation:sc-od1 12s linear infinite; }
+.sc-od2 { animation:sc-od2 20s linear infinite; }
+
+@keyframes sc-sb { 0%,100%{opacity:.05} 50%{opacity:.16} }
+.sc-sb  { animation:sc-sb 3s   ease-in-out infinite both; }
+.sc-sb2 { animation:sc-sb 3.6s ease-in-out infinite both; animation-delay:-1.2s; }
+
+@keyframes sc-db1 {
+  0%,37% {opacity:0;stroke-dashoffset:70}
+  45%    {opacity:.8;stroke-dashoffset:0}
+  56%    {opacity:.8;stroke-dashoffset:-70}
+  63%,100%{opacity:0;stroke-dashoffset:-140}
+}
+@keyframes sc-db2 {
+  0%,43% {opacity:0;stroke-dashoffset:55}
+  49%    {opacity:.65;stroke-dashoffset:0}
+  57%    {opacity:.65;stroke-dashoffset:-55}
+  63%,100%{opacity:0;stroke-dashoffset:-110}
+}
+.sc-db1 { animation:sc-db1 12s linear infinite both; }
+.sc-db2 { animation:sc-db2 20s linear infinite both; animation-delay:-4s; }
+
+@keyframes sc-pg { 0%,100%{opacity:.75} 50%{opacity:1} }
+.sc-pg { animation:sc-pg 1.8s ease-in-out infinite both; }

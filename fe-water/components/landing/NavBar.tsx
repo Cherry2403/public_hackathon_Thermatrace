@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const LINKS = [
@@ -54,12 +55,12 @@ export default function NavBar() {
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             Pilot active · Aalsmeer
           </span>
-          <button
-            onClick={() => document.getElementById('invest')?.scrollIntoView({ behavior: 'smooth' })}
+          <Link
+            href="/"
             className="inline-flex items-center gap-2 font-semibold px-4 py-2 text-sm rounded-lg bg-[var(--color-teal)] text-[var(--color-navy)] hover:brightness-110 transition-all shadow-[0_0_20px_rgba(0,212,170,0.3)]"
           >
             Check a Demo
-          </button>
+          </Link>
 
           {/* Mobile hamburger */}
           <button
@@ -94,12 +95,13 @@ export default function NavBar() {
             </a>
           ))}
           <div className="pt-2 border-t border-[var(--color-border)]">
-            <button
-              onClick={() => document.getElementById('invest')?.scrollIntoView({ behavior: 'smooth' })}
+            <Link
+              href="/"
+              onClick={() => setOpen(false)}
               className="block text-center font-semibold px-4 py-2 text-sm rounded-lg bg-[var(--color-teal)] text-[var(--color-navy)] hover:brightness-110 transition-all"
             >
-              Check our Demo
-            </button>
+              Check a Demo
+            </Link>
           </div>
         </div>
       )}

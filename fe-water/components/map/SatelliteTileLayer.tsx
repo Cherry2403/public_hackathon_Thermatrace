@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { TileLayer } from "react-leaflet";
 
-const BACKEND_BASE =
-  process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, "") ?? "http://localhost:8000";
+import { BACKEND_BASE } from "@/lib/api";
 
 
 export function SatelliteTileLayer({ opacity = 0.7 }: { opacity?: number }) {

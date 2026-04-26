@@ -63,39 +63,16 @@ import type {
   TempSeriesQuery,
 } from "./types";
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_URL.length > 0
-    ? process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "")
-    : "/data";
+/** Backend API base URL — set NEXT_PUBLIC_BACKEND_URL in your hosting env vars. */
+export const BACKEND_BASE =
+  process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/$/, "") ?? "http://localhost:8000";
 
-const BACKEND_BASE =
-  process.env.NEXT_PUBLIC_BACKEND_URL && process.env.NEXT_PUBLIC_BACKEND_URL.length > 0
-    ? process.env.NEXT_PUBLIC_BACKEND_URL.replace(/\/$/, "")
-    : "http://localhost:8000";
-
-const ENDPOINTS = {
-  sensors: "/sensors.json",
-  temperatureSeries: "/temperature-series.json",
-  alerts: "/alerts.json",
-} as const;
-
-const inflight = new Map<string, Promise<unknown>>();
-
-async function request<T>(path: string): Promise<T> {
-  const url = `${API_BASE}${path}`;
-  const cached = inflight.get(url);
-  if (cached) return cached as Promise<T>;
-
-  const promise = fetch(url, { cache: "no-store" }).then(async (res) => {
-    if (!res.ok) {
-      inflight.delete(url);
-      throw new Error(`Request failed (${res.status}) for ${url}`);
-    }
-    return (await res.json()) as T;
-  });
-
-  inflight.set(url, promise);
-  return promise;
+/** Fetch a local mock JSON file from /public/data/ as a fallback. */
+async function fetchMock<T>(path: string): Promise<T> {
+  const url = `/data${path}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Mock fallback failed (${res.status}) for ${url}`);
+  return res.json() as Promise<T>;
 }
 
 function matchesFacility(f: Facility, filters?: FacilityFilters): boolean {
@@ -142,7 +119,7 @@ export async function getHotspots(): Promise<Hotspot[]> {
 }
 
 export async function getSensors(): Promise<SensorReading[]> {
-  return request<SensorReading[]>(ENDPOINTS.sensors);
+  return fetchMock<SensorReading[]>("/sensors.json");
 }
 
 
@@ -169,7 +146,7 @@ export async function getAlerts(filters?: AlertFilters): Promise<Alert[]> {
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) {
     // Fall back to mock file if BE not yet available
-    const all = await request<Alert[]>(ENDPOINTS.alerts);
+    const all = await fetchMock<Alert[]>("/alerts.json");
     return all
       .filter((a) => matchesAlert(a, filters))
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
