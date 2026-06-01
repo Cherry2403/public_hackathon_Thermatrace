@@ -16,3 +16,6 @@ data/*.csv
 .env.local
 cred.json
 !.env.example
+README.md
+AGENTS.md
+CLAUDE.md
